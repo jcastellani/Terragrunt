@@ -2,10 +2,13 @@
 !/.idea/
 
 # Virtual env
-!/.venv/
+/.venv/
 
 # Local .terraform directories
 .terraform/
+
+# Terragrunt cache
+.terragrunt-cache
 
 # .tfstate files
 *.tfstate
@@ -48,4 +51,3 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout!/.venv/
-
