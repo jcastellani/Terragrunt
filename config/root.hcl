@@ -3,7 +3,7 @@ locals {
   company_slug = "firegoattech"
   company_name = "Fire Goat Technologies"
   tags = {
-    Terraform = "true"
+    Terraform = "True"
   }
 }
 
