@@ -8,7 +8,7 @@
 .terraform/
 
 # Terragrunt cache
-.terragrunt-cache
+.terragrunt-cache/
 
 # .tfstate files
 *.tfstate
