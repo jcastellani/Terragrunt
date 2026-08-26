@@ -30,6 +30,12 @@ resource "aws_iam_user" "terraform" {
   force_destroy = false
 }
 
+resource "aws_iam_group_membership" "terraform-membership" {
+  name = "add-terraform-user-to-terraform-group"
+  group = aws_iam_group.terraformers.name
+  users = [aws_iam_user.terraform.name]
+}
+
 data "aws_ssm_parameter" "terraform_public_key" {
   name = "/dev/user/terraform/public-pgp-key"
 }
