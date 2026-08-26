@@ -9,9 +9,9 @@ resource "aws_ec2_transit_gateway" "this" {
   vpn_ecmp_support                = "enable"
 
   tags = merge(
+    var.tags,
     {
       Name = "${var.deployment_environment}/${var.region}"
-    },
-    var.tags
+    }
   )
 }
