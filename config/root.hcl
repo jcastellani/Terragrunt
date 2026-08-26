@@ -1,12 +1,3 @@
-locals {
-  company_domain = "firegoattech.com"
-  company_slug = "firegoattech"
-  company_name = "Fire Goat Technologies"
-  tags = {
-    Terraform = "True"
-  }
-}
-
 generate "provider" {
   path      = "provider.tf"
   if_exists = "overwrite_terragrunt"
@@ -47,3 +38,18 @@ remote_state {
     use_lockfile = true
   }
 }
+
+locals {
+  company_domain = "firegoattech.com"
+  company_slug = "firegoattech"
+  company_name = "Fire Goat Technologies"
+  tags = {
+    Terraform = "True"
+    Organization = "${local.company_name}"
+  }
+}
+
+inputs = {
+  tags = local.tags
+}
+
