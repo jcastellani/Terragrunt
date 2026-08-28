@@ -4,12 +4,9 @@ include "root" {
 }
 
 locals {
+  env_domain = "${local.deployment_environment}.${include.root.locals.company_domain}"
   deployment_environment = "dev"
   tags = {
     Environment = local.deployment_environment
   }
-}
-
-inputs = {
-  tags = local.tags
 }
