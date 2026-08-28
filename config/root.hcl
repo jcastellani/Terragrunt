@@ -26,4 +26,3 @@ locals {
 inputs = {
   tags = local.tags
 }
-
