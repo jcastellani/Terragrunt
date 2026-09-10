@@ -1,5 +1,5 @@
 include "root" {
-  path = find_in_parent_folders("root.hcl")
+  path   = find_in_parent_folders("root.hcl")
   expose = true
 }
 
@@ -19,7 +19,7 @@ locals {
     local.local_tags
   )
   policies = {
-    "EnvAdmin"  = {
+    "EnvAdmin" = {
       policy = templatefile("${get_terragrunt_dir()}/templates/permission_policy.json.tpl", {
         actions   = ["*"]
         effect    = "Allow"
@@ -33,10 +33,10 @@ locals {
         resources = ["*"]
       })
     }
-    "DenyBilling" = {policy = templatefile("${get_terragrunt_dir()}/templates/permission_policy.json.tpl", {
-        actions   = ["billing:*"]
-        effect    = "Deny"
-        resources = ["*"]
+    "DenyBilling" = { policy = templatefile("${get_terragrunt_dir()}/templates/permission_policy.json.tpl", {
+      actions   = ["billing:*"]
+      effect    = "Deny"
+      resources = ["*"]
       })
     }
   }
@@ -44,5 +44,5 @@ locals {
 
 inputs = {
   policies = local.policies
-  tags = local.tags
+  tags     = local.tags
 }
