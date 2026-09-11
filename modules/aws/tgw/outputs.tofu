@@ -1,11 +1,11 @@
 output "arn" {
-  value = aws_ec2_transit_gateway.this.arn
+  value = module.tgw.ec2_transit_gateway_arn
 }
 
 output "id" {
-  value = aws_ec2_transit_gateway.this.id
+  value = module.tgw.ec2_transit_gateway_id
 }
 
 output "owner_account_id" {
-  value = aws_ec2_transit_gateway.this.owner_id
+  value = module.tgw.ec2_transit_gateway_owner_id
 }

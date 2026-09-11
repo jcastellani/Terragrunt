@@ -1,17 +1,13 @@
 variable "amazon_side_asn" {
   type    = number
-  default = "65002"
-}
-
-variable "deployment_environment" {
-  type = string
+  default = 65002
 }
 
 variable "description" {
   type = string
 }
 
-variable "region" {
+variable "name" {
   type = string
 }
 

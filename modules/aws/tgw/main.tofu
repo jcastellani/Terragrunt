@@ -1,17 +1,13 @@
-resource "aws_ec2_transit_gateway" "this" {
-  description                     = var.description
-  amazon_side_asn                 = var.amazon_side_asn
-  auto_accept_shared_attachments  = "enable"
-  default_route_table_association = "enable"
-  default_route_table_propagation = "enable"
-  dns_support                     = "enable"
-  region                          = var.region
-  vpn_ecmp_support                = "enable"
+module "tgw" {
+  source  = "terraform-aws-modules/transit-gateway/aws"
+  version = "~> 3.3"
 
-  tags = merge(
-    var.tags,
-    {
-      Name = "${var.deployment_environment}/${var.region}"
-    }
-  )
+  name                                   = var.name
+  description                            = var.description
+  amazon_side_asn                        = var.amazon_side_asn
+  enable_default_route_table_association = true
+  enable_default_route_table_propagation = true
+  enable_dns_support                     = true
+  share_tgw                              = false
+  tags                                   = var.tags
 }
