@@ -20,6 +20,16 @@ variable "eks_public_subnet_tags" {
   type = map(string)
 }
 
+variable "enable_nat_gateway" {
+  type = bool
+  default = false
+}
+
+variable "enable_vpn_gateway" {
+  type = bool
+  default = false
+}
+
 variable "name" {
   type = string
 }
@@ -33,9 +43,18 @@ variable "tags" {
   type = map(string)
 }
 
+# Name tag of the TGW this VPC attaches to. Null = don't attach (skip the lookup,
+# the attachment, and the routes).
 variable "transit_gateway_name" {
   type    = string
   default = null
+}
+
+# Destination CIDRs routed from this VPC's route tables to the TGW. Only used when
+# transit_gateway_name is set. The VPC's own CIDR remains a local route.
+variable "transit_gateway_routed_cidrs" {
+  type    = list(string)
+  default = ["10.0.0.0/8"]
 }
 
 variable "vpc_gateway_endpoints" {
