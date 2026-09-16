@@ -10,4 +10,5 @@ module "tgw" {
   enable_dns_support                     = true
   share_tgw                              = false
   tags                                   = var.tags
+  transit_gateway_cidr_blocks            = var.transit_gateway_cidr_blocks
 }
