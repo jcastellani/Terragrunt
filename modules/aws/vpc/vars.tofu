@@ -1,3 +1,8 @@
+variable "associated_route53_zone_names" {
+  type = set(string)
+  default = []
+}
+
 variable "aws_region_name" {
   type = string
 }
@@ -9,6 +14,10 @@ variable "cidr" {
 variable "create_igw" {
   type    = bool
   default = false
+}
+
+variable "default_route53_zone_name" {
+  type = string
 }
 
 # Next 2 vars control EKS node scheduling
@@ -32,6 +41,11 @@ variable "enable_vpn_gateway" {
 
 variable "name" {
   type = string
+}
+
+variable "primary_vpc_name" {
+  type = string
+  default = "main"
 }
 
 variable "single_nat_gateway" {
