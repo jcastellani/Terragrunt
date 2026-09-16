@@ -20,8 +20,8 @@ terraform {
 }
 
 inputs = {
-  amazon_side_asn        = local.aws_asn
-  description            = local.description
-  name                   = "${local.env_cfg.locals.deployment_environment}-${local.region_cfg.locals.aws_region_name}"
-  tags                   = local.tags
+  amazon_side_asn = local.aws_asn
+  description     = local.description
+  name            = "${local.env_cfg.locals.deployment_environment}-${local.region_cfg.locals.aws_region_name}"
+  tags            = local.tags
 }
