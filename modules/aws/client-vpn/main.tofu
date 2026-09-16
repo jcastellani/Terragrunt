@@ -1,0 +1,65 @@
+# ------------------------------------------------------------------------------------------------
+# AWS Client VPN endpoint, attached directly to a Transit Gateway (var.transit_gateway_id) rather
+# than to a specific VPC. Traffic for anything reachable through that TGW -- every attached spoke
+# VPC, not just one -- is available without a per-VPC subnet association. Authorizes + routes
+# client traffic to var.authorized_target_cidrs, and logs connections to CloudWatch.
+# ------------------------------------------------------------------------------------------------
+
+resource "aws_cloudwatch_log_group" "this" {
+  name              = "/aws/clientvpn/${var.name}"
+  retention_in_days = var.log_retention_days
+  tags              = var.tags
+}
+
+resource "aws_cloudwatch_log_stream" "this" {
+  name           = "connections"
+  log_group_name = aws_cloudwatch_log_group.this.name
+}
+
+resource "aws_ec2_client_vpn_endpoint" "this" {
+  description            = "Client VPN for ${var.name}"
+  client_cidr_block      = var.client_cidr_block
+  server_certificate_arn = var.server_certificate_arn
+  split_tunnel           = var.split_tunnel
+  transport_protocol     = var.transport_protocol
+  dns_servers            = var.dns_servers
+
+  transit_gateway_configuration {
+    transit_gateway_id = var.transit_gateway_id
+    availability_zones = var.transit_gateway_availability_zones
+  }
+
+  authentication_options {
+    type                        = "certificate-authentication"
+    root_certificate_chain_arn  = aws_acm_certificate.ca.arn
+  }
+
+  connection_log_options {
+    enabled               = true
+    cloudwatch_log_group  = aws_cloudwatch_log_group.this.name
+    cloudwatch_log_stream = aws_cloudwatch_log_stream.this.name
+  }
+
+  tags = merge(var.tags, { Name = var.name })
+}
+
+# authorize_all_groups: cert-based auth has no directory groups to scope this to, so every
+# connected client is authorized for these CIDRs.
+resource "aws_ec2_client_vpn_authorization_rule" "this" {
+  for_each = toset(var.authorized_target_cidrs)
+
+  client_vpn_endpoint_id = aws_ec2_client_vpn_endpoint.this.id
+  target_network_cidr    = each.value
+  authorize_all_groups   = true
+}
+
+# No target_vpc_subnet_id: the endpoint has no subnet association in TGW mode, so a route with
+# no explicit target implicitly egresses via the transit_gateway_configuration attachment. The
+# TGW's own route table then decides delivery to whichever spoke VPC actually owns the CIDR.
+resource "aws_ec2_client_vpn_route" "this" {
+  for_each = toset(var.authorized_target_cidrs)
+
+  client_vpn_endpoint_id = aws_ec2_client_vpn_endpoint.this.id
+  destination_cidr_block = each.value
+  description            = "route to ${each.value}"
+}
