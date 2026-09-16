@@ -1,0 +1,68 @@
+include "root" {
+  path   = find_in_parent_folders("root.hcl")
+  expose = true
+}
+
+terraform {
+  source = "../../../../modules/aws/route53"
+}
+
+locals {
+  domain_registrar = {
+    name = "porkbun.com"
+    mail_servers = [
+      "10 fwd1.porkbun.com",
+      "20 fwd2.porkbun.com"
+    ]
+  }
+  private_zones = []
+  public_zones = [
+    {
+      name = include.root.locals.company_domain
+      records = [
+        {
+          name   = include.root.locals.company_domain
+          ttl    = 300
+          type   = "MX"
+          values = local.domain_registrar.mail_servers
+        },
+        {
+          name   = include.root.locals.company_domain
+          ttl    = 300
+          type   = "TXT"
+          values = ["v=spf1 include:_spf.porkbun.com ~all"]
+        },
+        {
+          name = "_acme-challenge.${include.root.locals.company_domain}",
+          ttl  = 300
+          type = "TXT"
+          values = [
+            "aAVazbUKohoXrl_vIZWWT4ghZy7dr7O1ZeulDFzWsRI",
+            "ZrfYoqrQfWHXvCXzjBLB40B0gM9bPXuDictxJ5DUZLg"
+          ]
+        },
+        {
+          name = "_dmarc.default._domainkey.firegoattech.com"
+          ttl  = 300
+          type = "TXT"
+          values = [
+            "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCjlClDT2TQM9PGrhYwq9QYP829Gv2BKkuxnI8+Lv6z4pcSXlZLAAkS55FcT/ybfBSMuNXvFzz3tGslRJHEGn4dpPOpCsKYYxXRRFTgc/3Xd5j/3gAfd69ViCGpHRRcTtg7bm0SW/a2ztriqHDxitbdaKouN7oI38pvQZVuWjwb2wIDAQAB"
+          ]
+        },
+      ]
+    }
+  ]
+
+  local_tags = {
+    Route53 = "True"
+  }
+  tags = merge(
+    include.root.locals.tags,
+    local.local_tags
+  )
+}
+
+inputs = {
+  public_zones  = local.public_zones
+  private_zones = local.private_zones
+}
