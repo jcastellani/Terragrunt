@@ -40,11 +40,11 @@ variable "dns_servers" {
   default     = null
 }
 
-variable "endpoint_dns_name" {
+variable "endpoint_public_dns_name" {
   type = string
 }
 
-variable "endpoint_dns_zone" {
+variable "endpoint_public_dns_zone" {
   type = string
 }
 
