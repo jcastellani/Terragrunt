@@ -63,3 +63,16 @@ resource "aws_ec2_client_vpn_route" "this" {
   destination_cidr_block = each.value
   description            = "route to ${each.value}"
 }
+
+data "aws_route53_zone" "public" {
+  name = var.endpoint_public_dns_zone
+  private_zone = false
+}
+
+resource "aws_route53_record" "cname" {
+  name    = var.endpoint_public_dns_name
+  records = [aws_ec2_client_vpn_endpoint.this.dns_name]
+  ttl = 300
+  type    = "CNAME"
+  zone_id = data.aws_route53_zone.public.id
+}
