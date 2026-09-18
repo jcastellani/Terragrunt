@@ -3,23 +3,22 @@ include "root" {
   expose = true
 }
 
+dependency "vpc" {
+  config_path = "../../../vpc/main"
+}
+
+
 terraform {
   source = "../../../../../../../modules/aws/eks"
 }
 
-dependency "vpc" {
-  config_path = "../../../vpc/main/"
-}
-
-
 locals {
-  cluster_name       = "ops"
-  kubernetes_version = "1.36"
-  env_cfg            = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
-  aws_cfg            = read_terragrunt_config(find_in_parent_folders("aws_config.hcl"))
-  region_cfg         = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  aws_cfg     = read_terragrunt_config(find_in_parent_folders("aws_config.hcl"))
+  cluster_cfg = read_terragrunt_config("cluster_config.hcl")
+  env_cfg     = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  region_cfg  = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
   local_tags = {
-    ClusterName = local.cluster_name
+    ClusterName = local.cluster_cfg.locals.cluster_name
     EKS         = "True"
   }
   tags = merge(
@@ -33,8 +32,8 @@ locals {
 
 inputs = {
   aws_region         = local.region_cfg.locals.aws_region_name
-  cluster_name       = local.cluster_name
-  kubernetes_version = local.kubernetes_version
+  cluster_name       = local.cluster_cfg.locals.cluster_name
+  kubernetes_version = local.cluster_cfg.locals.kubernetes_version
   subnet_ids         = concat(dependency.vpc.outputs.private_subnet_ids, dependency.vpc.outputs.public_subnet_ids)
   tags               = local.tags
 }
