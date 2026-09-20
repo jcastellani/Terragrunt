@@ -1,13 +1,11 @@
-# ------------------------------------------------------------------------------------------------
-# IAM role assumed by the EKS control plane.
-# Auto Mode requires three extra managed policies beyond the standard cluster policy so the
-# control plane can manage compute, storage, and load balancing on your behalf.
-# ------------------------------------------------------------------------------------------------
-data "aws_iam_policy_document" "cluster_assume_role" {
+# Important! All of the below assumes that the EKS cluster being managed is using auto mode.
+data "aws_iam_policy_document" "cluster_role_trust_policy" {
   statement {
     effect  = "Allow"
-    actions = ["sts:AssumeRole"]
-
+    actions = [
+      "sts:AssumeRole",
+      "sts:TagSession"  # Important! NodeClasses (or at least the default one) won't work without it.
+    ]
     principals {
       type        = "Service"
       identifiers = ["eks.amazonaws.com"]
@@ -17,10 +15,13 @@ data "aws_iam_policy_document" "cluster_assume_role" {
 
 resource "aws_iam_role" "cluster" {
   name               = "${var.cluster_name}-cluster-role"
-  assume_role_policy = data.aws_iam_policy_document.cluster_assume_role.json
+  assume_role_policy = data.aws_iam_policy_document.cluster_role_trust_policy.json
   tags               = var.tags
 }
 
+
+# EKS auto mode handles much of the cluster configuration for us, but it does need permissions
+# to work with the underlying services (CSI, CNI, etc.)
 resource "aws_iam_role_policy_attachment" "cluster_policy" {
   role       = aws_iam_role.cluster.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"

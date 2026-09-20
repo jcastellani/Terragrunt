@@ -7,7 +7,6 @@ dependency "vpc" {
   config_path = "../../../vpc/main"
 }
 
-
 terraform {
   source = "../../../../../../../modules/aws/eks"
 }
@@ -31,9 +30,11 @@ locals {
 }
 
 inputs = {
-  aws_region         = local.region_cfg.locals.aws_region_name
-  cluster_name       = local.cluster_cfg.locals.cluster_name
-  kubernetes_version = local.cluster_cfg.locals.kubernetes_version
-  subnet_ids         = concat(dependency.vpc.outputs.private_subnet_ids, dependency.vpc.outputs.public_subnet_ids)
-  tags               = local.tags
+  admin_principal_arns   = local.cluster_cfg.locals.cluster_admins
+  aws_region             = local.region_cfg.locals.aws_region_name
+  cluster_name           = local.cluster_cfg.locals.cluster_name
+  endpoint_public_access = local.cluster_cfg.locals.endpoint_public_access
+  kubernetes_version     = local.cluster_cfg.locals.kubernetes_version
+  subnet_ids             = concat(dependency.vpc.outputs.private_subnet_ids, dependency.vpc.outputs.public_subnet_ids)
+  tags                   = local.tags
 }
