@@ -3,17 +3,10 @@ include "root" {
   expose = true
 }
 
-terraform {
-  source = "${get_repo_root()}/modules/aws/eks/external-dns"
-}
-
 dependency "cluster" {
   config_path = "../"
 }
 
-# The shared config/dev/aws/terragrunt.hcl is not in this unit's include chain (units only
-# include root.hcl), so the helm provider has to be configured here. It authenticates to the
-# cluster with an `aws eks get-token` exec credential.
 generate "helm_provider" {
   path      = "helm_provider.tf"
   if_exists = "overwrite_terragrunt"
@@ -32,19 +25,67 @@ generate "helm_provider" {
   EOF
 }
 
+terraform {
+  source = "${get_repo_root()}/modules/aws/helm"
+}
+
 locals {
-  create_service_account = true
-  domain_filters = [
+  chart_repository = "https://kubernetes-sigs.github.io/external-dns/"
+  chart_name       = "external-dns"
+  chart_version    = "1.22.0"
+  domainFilters = [
     include.root.locals.company_domain,
     "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
   ]
-  env_cfg       = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
-  region_config = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  env_cfg           = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  helm_release_name = local.chart_name
+  pod_identity_policies = [
+    {
+      effect    = "Allow"
+      actions   = ["route53:ChangeResourceRecordSets"]
+      resources = local.domainFilters
+    },
+    {
+      effect = "Allow"
+      actions = [
+        "route53:ListHostedZones",
+        "route53:ListResourceRecordSets",
+        "route53:ListTagsForResource"
+      ]
+      resources = ["*"]
+    }
+  ]
+  pod_identity_role_name = join("", [for word in split("_", local.helm_release_name) : title(word)])
+  region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  service_account_name   = local.helm_release_name
+  values = yamlencode({
+    domainFilters = [
+      include.root.locals.company_domain,
+      "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
+    ]
+    policy   = "sync"
+    provider = "aws"
+    registry = "txt"
+    serviceAccount = {
+      create = true
+      name   = local.helm_release_name
+    }
+    sources    = ["ingress", "service"]
+    txtOwnerId = ""
+    txtPrefix  = ""
+    txtSuffix  = ""
+  })
 }
 
 inputs = {
+  chart_name             = local.chart_name
+  chart_repository       = local.chart_repository
+  chart_version          = local.chart_version
   cluster_name           = dependency.cluster.outputs.cluster_name
-  create_service_account = local.create_service_account
-  domain_filters         = local.domain_filters
-  txt_owner_id           = dependency.cluster.outputs.cluster_name
+  namespace              = local.helm_release_name
+  pod_identity_policies  = local.pod_identity_policies
+  pod_identity_role_name = local.pod_identity_role_name
+  release_name           = local.helm_release_name
+  service_account_name   = local.service_account_name
+  values_as_yaml         = local.values
 }
