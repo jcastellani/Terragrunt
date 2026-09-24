@@ -43,7 +43,7 @@ locals {
     {
       effect    = "Allow"
       actions   = ["route53:ChangeResourceRecordSets"]
-      resources = local.domainFilters
+      resources = ["arn:aws:route53:::hostedzone/*"]
     },
     {
       effect = "Allow"
@@ -55,7 +55,9 @@ locals {
       resources = ["*"]
     }
   ]
-  pod_identity_role_name = join("", [for word in split("_", local.helm_release_name) : title(word)])
+  # Careful here.  The line below assume that our Helm release name uses "-" to separate
+  # the name components.
+  pod_identity_role_name = join("", [for word in split("-", local.helm_release_name) : title(word)])
   region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
   service_account_name   = local.helm_release_name
   values = yamlencode({

@@ -10,7 +10,7 @@ terraform {
 dependency "cluster" {
   config_path = "../../"
   mock_outputs = {
-    cluster_endpoint = "mock-cluster-output"
+    cluster_endpoint                   = "mock-cluster-output"
     cluster_certificate_authority_data = "mock-cert-data"
   }
 }
