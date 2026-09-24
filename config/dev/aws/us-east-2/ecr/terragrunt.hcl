@@ -4,7 +4,7 @@ include "root" {
 }
 
 locals {
-  repositories = ["simple-api"]
+  repositories = ["fgt/atlantis"]
 }
 
 terraform {
