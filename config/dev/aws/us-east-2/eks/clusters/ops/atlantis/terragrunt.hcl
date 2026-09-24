@@ -69,7 +69,11 @@ locals {
   terragrunt_env = [
     # Atlantis picks the tofu version (ATLANTIS_DEFAULT_TF_VERSION in the image) and puts it on the
     # PATH as e.g. tofu1.12.1; this points terragrunt at that exact binary.
-    { env = { name = "TG_TF_PATH", command = "echo \"$${ATLANTIS_DEFAULT_TF_DISTRIBUTION}$${ATLANTIS_DEFAULT_TF_VERSION}\"" } },
+    # ATLANTIS_TERRAFORM_DISTRIBUTION is the executable prefix ("tofu"), not the server setting's
+    # value ("opentofu"), and ATLANTIS_TERRAFORM_VERSION is the project's version -- together they
+    # name the binary Atlantis downloaded, e.g. tofu1.12.1. The ATLANTIS_DEFAULT_TF_* server
+    # settings don't: "opentofu1.12.1" doesn't exist.
+    { env = { name = "TG_TF_PATH", command = "echo \"$${ATLANTIS_TERRAFORM_DISTRIBUTION}$${ATLANTIS_TERRAFORM_VERSION}\"" } },
     { env = { name = "TG_NON_INTERACTIVE", value = "true" } },
     # Plain terragrunt logs (no colour codes or timestamps), since they end up in PR comments.
     # -no-color on the commands below does the same for tofu's own output.
@@ -122,7 +126,7 @@ locals {
     # Custom image (./Dockerfile): the official one plus terragrunt and the aws CLI.
     image = {
       repository = "${get_aws_account_id()}.dkr.ecr.${local.region_config.locals.aws_region_name}.amazonaws.com/fgt/atlantis"
-      tag        = "v0.2.2"
+      tag        = "v0.2.3"
     }
     ingress = {
       enabled          = true
