@@ -46,7 +46,7 @@ resource "aws_iam_access_key" "terraform" {
 }
 
 resource "aws_ssm_parameter" "terraform_access_key" {
-  name  = "/dev/aws/terraform-access-key-id"
+  name  = "/ops/aws/us-east-2/terraform-access-key-id"
   type  = "SecureString"
   value = aws_iam_access_key.terraform.id
   lifecycle {
@@ -55,7 +55,7 @@ resource "aws_ssm_parameter" "terraform_access_key" {
 }
 
 resource "aws_ssm_parameter" "terraform_secret_access_key" {
-  name  = "/dev/aws/terraform-secret-access-key"
+  name  = "/ops/aws/us-east-2/terraform-secret-access-key"
   type  = "SecureString"
   value = aws_iam_access_key.terraform.secret
   lifecycle {
@@ -67,7 +67,9 @@ data "aws_caller_identity" "current" {}
 
 data "aws_iam_policy_document" "terraform_role_trust_policy" {
   statement {
-    actions = ["sts:AssumeRole"]
+    # TagSession: callers with session tags (e.g. Atlantis's EKS pod identity credentials) pass them
+    # on when assuming this role, and that's denied unless the trust policy allows it.
+    actions = ["sts:AssumeRole", "sts:TagSession"]
     effect  = "Allow"
     principals {
       type        = "AWS"
