@@ -37,7 +37,7 @@ generate "kubernetes_provider" {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/aws/alb-ingress-class"
+  source = "${get_repo_root()}/modules/aws/eks/alb-ingress-class"
 }
 
 locals {
