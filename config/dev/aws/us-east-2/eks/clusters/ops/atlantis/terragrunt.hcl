@@ -201,6 +201,9 @@ locals {
       slug = "fgt-atlantis"
     }
   })
+
+  defaultTFDistribution = "opentofu"
+  defaultTFVersion      = "1.12.1"
 }
 
 inputs = {
