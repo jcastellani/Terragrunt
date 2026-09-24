@@ -116,7 +116,7 @@ locals {
     # Custom image (./Dockerfile): the official one plus terragrunt and the aws CLI.
     image = {
       repository = "${get_aws_account_id()}.dkr.ecr.${local.region_config.locals.aws_region_name}.amazonaws.com/fgt/atlantis"
-      tag        = "v0.2.1"
+      tag        = "v0.2.2"
     }
     ingress = {
       enabled          = true
