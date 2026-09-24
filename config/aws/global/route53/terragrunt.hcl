@@ -4,7 +4,7 @@ include "root" {
 }
 
 terraform {
-  source = "../../../../modules/aws/route53"
+  source = "${get_repo_root()}/modules/aws/route53"
 }
 
 locals {
