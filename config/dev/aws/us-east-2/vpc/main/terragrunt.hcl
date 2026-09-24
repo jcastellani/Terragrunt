@@ -35,6 +35,7 @@ locals {
   vpc_name = "main"
 }
 
+
 inputs = {
   associated_route53_zone_names = local.associated_route53_zones
   aws_region_name               = local.region_config.locals.aws_region_name
