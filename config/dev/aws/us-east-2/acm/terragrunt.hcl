@@ -28,10 +28,13 @@ locals {
       zone_name = "${include.root.locals.company_domain}"
     },
     {
+      domain_name = "atlantis.${include.root.locals.company_domain}"
+      subject_alternate_names = []
+      zone_name = "${include.root.locals.company_domain}"
+    },
+    {
       domain_name = "vpn.${include.root.locals.company_domain}"
-      subject_alternate_names = [
-        "*.${include.root.locals.company_domain}"
-      ]
+      subject_alternate_names = []
       zone_name = "${include.root.locals.company_domain}"
     }
   ]
