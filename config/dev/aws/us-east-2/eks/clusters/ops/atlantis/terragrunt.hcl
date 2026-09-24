@@ -116,7 +116,7 @@ locals {
     # The chart always sets ATLANTIS_DEFAULT_TF_DISTRIBUTION (its default is "terraform"), which
     # overrides the image's ENV -- so the distribution has to be set here, not in the Dockerfile.
     # With "terraform", Atlantis runs HashiCorp Terraform, which can't use the OpenTofu lock files.
-    defaultTFDistribution = "tofu"
+    defaultTFDistribution = "opentofu"
     defaultTFVersion      = "1.12.1"
 
     # Custom image (./Dockerfile): the official one plus terragrunt and the aws CLI.
