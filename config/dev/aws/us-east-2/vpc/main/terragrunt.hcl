@@ -9,7 +9,7 @@ terraform {
 }
 
 dependency "tgw" {
-  config_path                             = "../../tgw"
+  config_path                              = "../../tgw"
   mock_outputs                            = { id = "tgw-mock" }
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
 }
@@ -25,7 +25,7 @@ locals {
     "kubernetes.io/role/elb" = "1"
   }
   env_cfg       = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
-  region_config = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config  = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
   tags = merge(
     include.root.locals.tags,
     local.env_cfg.locals.tags,
