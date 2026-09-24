@@ -113,6 +113,11 @@ locals {
     atlantisUrl  = "https://atlantis.${include.root.locals.company_domain}"
     orgAllowlist = "github.com/jcastellani/*"
     repoConfig   = local.repo_config
+    # The chart always sets ATLANTIS_DEFAULT_TF_DISTRIBUTION (its default is "terraform"), which
+    # overrides the image's ENV -- so the distribution has to be set here, not in the Dockerfile.
+    # With "terraform", Atlantis runs HashiCorp Terraform, which can't use the OpenTofu lock files.
+    defaultTFDistribution = "opentofu"
+    defaultTFVersion      = "1.12.1"
     # Custom image (./Dockerfile): the official one plus terragrunt and the aws CLI.
     image = {
       repository = "${get_aws_account_id()}.dkr.ecr.${local.region_config.locals.aws_region_name}.amazonaws.com/fgt/atlantis"
