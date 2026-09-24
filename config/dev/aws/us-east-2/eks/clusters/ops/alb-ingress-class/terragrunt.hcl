@@ -52,3 +52,4 @@ inputs = {
     dependency.acm.outputs.certificate_arns["atlantis.${include.root.locals.company_domain}"],
   ]
 }
+
