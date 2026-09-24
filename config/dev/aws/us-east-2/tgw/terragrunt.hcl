@@ -27,6 +27,5 @@ inputs = {
 
   # Careful here!  The CIDR below cannot overlap the TGW CIDR pool.
   # Also, your personal VPN provider (NordVPN in this my case) installs a DNS resolver
-  # at (in my case) 100.64.0.2, so don't overlap that, ether.
-  transit_gateway_cidr_blocks = ["172.20.0.0/24"]
+  # at (in my case) 100.64.0.2, so don't overlap that either.
 }
