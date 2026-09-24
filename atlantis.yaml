@@ -96,6 +96,19 @@ projects:
     - "../../../../../aws_config.hcl"
     - "../../../../../../env_config.hcl"
     - "../../../../../../../root.hcl"
+- name: dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
+  dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*.hcl"
+    - "*.yaml"
+    - "../../../../../../../../../modules/aws/external-secrets/secrets/**"
+    - "../../cluster_config.hcl"
+    - "../../../../../region_config.hcl"
+    - "../../../../../../aws_config.hcl"
+    - "../../../../../../../env_config.hcl"
+    - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/external-dns
   dir: config/dev/aws/us-east-2/eks/clusters/ops/external-dns
   autoplan:
