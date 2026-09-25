@@ -90,7 +90,7 @@ projects:
     when_modified:
     - "*.hcl"
     - "*.yaml"
-    - "../../../../../../../../modules/aws/alb-ingress-class/**"
+    - "../../../../../../../../modules/aws/eks/alb-ingress-class/**"
     - "../cluster_config.hcl"
     - "../../../../region_config.hcl"
     - "../../../../../aws_config.hcl"
@@ -168,7 +168,7 @@ projects:
     when_modified:
     - "*.hcl"
     - "*.yaml"
-    - "../../../../../../../../modules/aws/storage-class/**"
+    - "../../../../../../../../modules/aws/eks/storage-class/**"
     - "../cluster_config.hcl"
     - "../../../../region_config.hcl"
     - "../../../../../aws_config.hcl"
