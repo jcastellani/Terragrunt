@@ -7,6 +7,15 @@ dependency "cluster" {
   config_path = "../"
 }
 
+dependency "vpc" {
+  config_path = "../../../../vpc/main"
+
+  mock_outputs = {
+    public_subnet_ids = ["subnet-mock"]
+  }
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+}
+
 # NodePools are plain Kubernetes objects, so this unit needs the kubernetes provider pointed at
 # the cluster -- it isn't part of the root.hcl include chain.
 generate "kubernetes_provider" {
@@ -35,13 +44,33 @@ locals {
 }
 
 inputs = {
-  # Graviton first. The built-in general-purpose pool (amd64) stays enabled in the cluster unit as
-  # the fallback for anything that can't run on arm64, e.g. an image with no arm64 build or a pod
-  # pinned to kubernetes.io/arch=amd64.
+  # Nodes only go in the public subnets: the private ones have no NAT gateway, so a node there can't
+  # reach anything outside the VPC except through the VPC endpoints (e.g. Atlantis couldn't reach
+  # GitHub). The built-in "default" NodeClass spans all six cluster subnets, so it can't be used.
+  node_classes = [
+    {
+      name               = "public"
+      role               = element(split("/", dependency.cluster.outputs.node_role_arn), 1)
+      subnet_ids         = dependency.vpc.outputs.public_subnet_ids
+      security_group_ids = [dependency.cluster.outputs.cluster_security_group_id]
+    }
+  ]
+
+  # Graviton first, then amd64 for anything that can't run on arm64 (an image with no arm64 build,
+  # or a pod pinned to kubernetes.io/arch=amd64). Both outrank the built-in pools (weight 0), which
+  # use the "default" NodeClass and could still put a node in a private subnet.
   node_pools = [
     {
-      name          = "graviton"
-      architectures = ["arm64"]
-    }
+      name            = "graviton"
+      architectures   = ["arm64"]
+      weight          = 10
+      node_class_name = "public"
+    },
+    {
+      name            = "amd64"
+      architectures   = ["amd64"]
+      weight          = 5
+      node_class_name = "public"
+    },
   ]
 }

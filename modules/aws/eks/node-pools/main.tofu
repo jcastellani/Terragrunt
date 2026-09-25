@@ -7,6 +7,33 @@
 # first; the built-in pools have no weight (0), so any pool here is preferred over them and they
 # act as the fallback.
 # ------------------------------------------------------------------------------------------------
+# Custom NodeClasses. Settings not exposed as variables copy Auto Mode's built-in "default"
+# NodeClass, so a class here differs from it only in role, subnets and security groups.
+resource "kubernetes_manifest" "node_class" {
+  for_each = { for c in var.node_classes : c.name => c }
+
+  manifest = {
+    apiVersion = "eks.amazonaws.com/v1"
+    kind       = "NodeClass"
+    metadata = {
+      name = each.key
+    }
+    spec = {
+      role                       = each.value.role
+      subnetSelectorTerms        = [for id in each.value.subnet_ids : { id = id }]
+      securityGroupSelectorTerms = [for id in each.value.security_group_ids : { id = id }]
+      ephemeralStorage = {
+        size       = each.value.ephemeral_storage_size
+        iops       = 3000
+        throughput = 125
+      }
+      networkPolicy          = "DefaultAllow"
+      networkPolicyEventLogs = "Disabled"
+      snatPolicy             = "Random"
+    }
+  }
+}
+
 resource "kubernetes_manifest" "node_pool" {
   for_each = { for p in var.node_pools : p.name => p }
 
@@ -44,4 +71,6 @@ resource "kubernetes_manifest" "node_pool" {
       }
     }
   }
+
+  depends_on = [kubernetes_manifest.node_class]
 }

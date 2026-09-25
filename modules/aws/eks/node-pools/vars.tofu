@@ -20,3 +20,17 @@ variable "node_pools" {
     error_message = "architectures may only contain \"amd64\" and \"arm64\"."
   }
 }
+
+variable "node_classes" {
+  description = "Custom Auto Mode NodeClasses, for pools that need different subnets, security groups or node role than the built-in \"default\" class. Pools select one with node_class_name."
+  type = list(object({
+    name = string
+    # IAM role *name* (not ARN) the nodes run as. It needs an EKS access entry of type EC2, which
+    # Auto Mode's node role already has.
+    role               = string
+    subnet_ids         = list(string)
+    security_group_ids = list(string)
+    ephemeral_storage_size = optional(string, "80Gi")
+  }))
+  default = []
+}
