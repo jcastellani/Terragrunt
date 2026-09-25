@@ -155,7 +155,7 @@ projects:
     when_modified:
     - "*.hcl"
     - "*.yaml"
-    - "../../../../../../../../modules/aws/node-pools/**"
+    - "../../../../../../../../modules/aws/eks/node-pools/**"
     - "../cluster_config.hcl"
     - "../../../../region_config.hcl"
     - "../../../../../aws_config.hcl"
