@@ -1,24 +1,25 @@
 variable "amazon_side_asn" {
-  type    = number
-  default = 65002
+  description = "Private BGP ASN (64512-65534 or 4200000000-4294967294) for the AWS side of the transit gateway."
+  type        = number
 }
 
 variable "description" {
-  type = string
+  type        = string
 }
 
 variable "name" {
-  type = string
+  type        = string
 }
 
 variable "tags" {
-  type = map(string)
+  type        = map(string)
 }
 
-# Required for a Client VPN endpoint to attach directly to this TGW (transit_gateway_configuration)
-# -- AWS reserves ENIs for it out of this range, not out of any attached VPC's CIDR. Must be /24+
-# for IPv4, and must not overlap any attached VPC CIDR or Client VPN client_cidr_block.
+# Required for a Client VPN endpoint to attach directly to this TGW. AWS reserves 2 IPs per AZ in
+# the region, per endpoint, from this range. Must be /24 or larger for IPv4, and must not overlap
+# the Client VPN client_cidr_block, any attached VPC CIDR, or any other network reachable via the TGW.
 variable "transit_gateway_cidr_blocks" {
-  type    = list(string)
-  default = []
+  description = "CIDR blocks for the transit gateway. Required when a Client VPN endpoint attaches directly to it."
+  type        = list(string)
+  default     = []
 }
