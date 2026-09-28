@@ -19,14 +19,14 @@ dependency "acm" {
 }
 
 dependency "tgw" {
-  config_path                              = "../tgw"
+  config_path                             = "../tgw"
   mock_outputs                            = { id = "tgw-mock" }
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
 }
 
 dependency "vpc" {
-  config_path                              = "../vpc/main"
-  mock_outputs                            = { inbound_resolver_ips = ["10.0.16.10", "10.0.17.10"] }
+  config_path                             = "../vpc/shared-services"
+  mock_outputs                            = { inbound_resolver_ips = ["10.128.3.10", "10.128.4.10"] }
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
 }
 
@@ -51,8 +51,12 @@ inputs = {
     "jonathan"
   ]
 
-  # Route 53 Resolver inbound endpoint in the main VPC (where the private zone lives). The
-  # VPC+2 resolver isn't reachable from a TGW-attached endpoint.
+  # Stamped into the CA and client certs -- changing it regenerates both, invalidating every
+  # client's .ovpn profile.
+  certificate_organization = include.root.locals.company_name
+
+  # Route 53 Resolver inbound endpoint in the shared-services VPC, which is associated with the
+  # private zone. No VPC's VPC+2 resolver is reachable from a TGW-attached endpoint.
   dns_servers                        = dependency.vpc.outputs.inbound_resolver_ips
   endpoint_public_dns_name           = local.endpoint_public_dns_name
   endpoint_public_dns_zone           = local.endpoint_public_dns_zone
