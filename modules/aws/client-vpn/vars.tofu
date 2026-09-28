@@ -1,5 +1,5 @@
 variable "authorized_target_cidrs" {
-  description = "Destination CIDRs clients are authorized to reach and routed to via each associated subnet. Each associated subnet's own VPC CIDR is already reachable automatically (AWS adds that route for you) -- list ranges beyond that, e.g. \"10.0.0.0/8\" for everything behind a Transit Gateway."
+  description = "Destination CIDRs clients are authorized to reach, each also added as a Client VPN route into the Transit Gateway. Nothing is added automatically in TGW mode -- list every range clients need, including the DNS servers' CIDR when split_tunnel is true."
   type        = list(string)
   default     = ["10.0.0.0/8"]
 }
@@ -11,13 +11,13 @@ variable "ca_validity_hours" {
 }
 
 variable "certificate_organization" {
-  description = "Organization field stamped into the generated CA/server/client certificates."
+  description = "Organization field stamped into the generated CA and client certificates."
   type        = string
-  default     = "Fire Goat Technologies"
+  default     = "ACME Products"
 }
 
 variable "client_cidr_block" {
-  description = "CIDR pool clients are assigned addresses from. Must be a /12-/22, and must not overlap the VPC's CIDR or any authorized_target_cidrs."
+  description = "CIDR pool clients are assigned addresses from. Must be a /12-/22, and must not overlap any VPC CIDR blocks or any authorized_target_cidrs."
   type        = string
   default     = "172.16.0.0/22"
 }
@@ -25,7 +25,6 @@ variable "client_cidr_block" {
 variable "client_common_names" {
   description = "Common Name for each client certificate to generate, one per person/device. Not uploaded anywhere -- distribute the generated cert/key (see the client_configs output) out of band to build each .ovpn profile."
   type        = list(string)
-  default     = ["client1"]
 }
 
 variable "client_validity_hours" {
@@ -35,7 +34,7 @@ variable "client_validity_hours" {
 }
 
 variable "dns_servers" {
-  description = "DNS servers pushed to clients. There's no single home VPC to auto-derive this from in TGW mode -- set it explicitly, e.g. the Amazon-provided resolver (VPC CIDR + 2) of whichever spoke VPC holds your private Route 53 zone. Null = client's local DNS is used, and private/internal names won't resolve."
+  description = "DNS servers pushed to clients. The Amazon-provided resolver (VPC CIDR + 2) isn't reachable from a TGW-attached endpoint -- use Route 53 Resolver inbound endpoint IPs in the VPC that holds your private Route 53 zone. Null = client's local DNS is used, and private/internal names won't resolve."
   type        = list(string)
   default     = null
 }
@@ -55,23 +54,17 @@ variable "log_retention_days" {
 }
 
 variable "name" {
-  description = "Name for the Client VPN endpoint and related resources (CA/server cert CN, tags, log group)."
+  description = "Name for the Client VPN endpoint and related resources (CA cert CN, tags, log group)."
   type        = string
 }
 
 variable "server_certificate_arn" {
-  description = "ACM ARN of the server's TLS certificate (e.g. for endpoint_dns_name)."
+  description = "ACM ARN of the server's TLS certificate (e.g. for endpoint_public_dns_name)."
   type        = string
 }
 
-variable "server_validity_hours" {
-  description = "Validity period of the generated server certificate."
-  type        = number
-  default     = 87600 # 10 years
-}
-
 variable "split_tunnel" {
-  description = "true = only route traffic for authorized_target_cidrs over the VPN (default; needs no extra internet egress setup). false = route ALL client traffic through the VPN, which requires the associated subnets to have their own internet egress (NAT/IGW)."
+  description = "true = only route traffic for authorized_target_cidrs over the VPN (default; needs no extra internet egress setup). false = route ALL client traffic through the VPN, which requires a 0.0.0.0/0 route in the TGW route table to a VPC with internet egress (NAT/IGW), plus a 0.0.0.0/0 entry in authorized_target_cidrs."
   type        = bool
   default     = true
 }
@@ -91,7 +84,6 @@ variable "transit_gateway_availability_zones" {
   description = "AZs to place the endpoint's (implicit) TGW attachment network interfaces in. Use 2+ for HA."
   type        = list(string)
 }
-
 
 variable "transport_protocol" {
   description = "udp or tcp."

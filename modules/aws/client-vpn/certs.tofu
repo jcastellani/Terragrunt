@@ -1,7 +1,7 @@
 # Self-signed CA, imported into ACM as root_certificate_chain_arn for mutual-TLS client
-# authentication. The endpoint's own server_certificate_arn is a separate, publicly-trusted
-# cert wired in from modules/aws/acm -- clients only need to trust this CA to validate each
-# other's client certs, not to validate the server.
+# authentication: the endpoint uses it to validate each client's cert. Clients never need to
+# trust it -- they validate the endpoint's server_certificate_arn, a separate publicly-trusted
+# cert wired in from modules/aws/acm, against the public CAs in their .ovpn <ca> block.
 resource "tls_private_key" "ca" {
   algorithm = "RSA"
   rsa_bits  = 2048
@@ -16,7 +16,7 @@ resource "tls_self_signed_cert" "ca" {
   }
 
   validity_period_hours = var.ca_validity_hours
-  is_ca_certificate     = true
+  is_ca_certificate      = true
 
   allowed_uses = [
     "cert_signing",
@@ -27,7 +27,7 @@ resource "tls_self_signed_cert" "ca" {
 }
 
 resource "aws_acm_certificate" "ca" {
-  private_key      = tls_private_key.ca.private_key_pem
+  private_key     = tls_private_key.ca.private_key_pem
   certificate_body = tls_self_signed_cert.ca.cert_pem
 
   tags = merge(var.tags, { Name = "${var.name}-ca" })
@@ -60,7 +60,7 @@ resource "tls_cert_request" "client" {
 resource "tls_locally_signed_cert" "client" {
   for_each = toset(var.client_common_names)
 
-  cert_request_pem  = tls_cert_request.client[each.key].cert_request_pem
+  cert_request_pem   = tls_cert_request.client[each.key].cert_request_pem
   ca_private_key_pem = tls_private_key.ca.private_key_pem
   ca_cert_pem        = tls_self_signed_cert.ca.cert_pem
 
