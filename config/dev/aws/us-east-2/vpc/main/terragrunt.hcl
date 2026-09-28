@@ -15,7 +15,6 @@ dependency "tgw" {
 }
 
 locals {
-  main_aws_zone_name       = "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
   associated_route53_zones = [local.main_aws_zone_name]
   create_igw               = true
   eks_private_subnet_tags = {
@@ -30,15 +29,17 @@ locals {
     include.root.locals.tags,
     local.env_cfg.locals.tags,
     local.region_config.locals.tags,
+    { VPC = "True" }
   )
-  vpc_cidr = "10.0.0.0/16"
-  vpc_name = "main"
+  # Everything TGW-reachable (all VPCs) plus the Client VPN client pool.
+  internal_cidrs     = ["10.0.0.0/8", "172.16.0.0/22"]
+  main_aws_zone_name = "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
+  vpc_cidr           = "10.0.0.0/16"
+  vpc_name           = "main"
 }
-
 
 inputs = {
   associated_route53_zone_names = local.associated_route53_zones
-  aws_region_name               = local.region_config.locals.aws_region_name
   cidr                          = local.vpc_cidr
   create_igw                    = local.create_igw
   default_route53_zone_name     = local.main_aws_zone_name
@@ -51,6 +52,7 @@ inputs = {
   name                         = local.vpc_name
   primary_vpc_name             = local.vpc_name
   tags                         = local.tags
-  transit_gateway_name         = "${local.env_cfg.locals.deployment_environment}-${local.region_config.locals.aws_region_name}"
-  transit_gateway_routed_cidrs = ["10.0.0.0/8", "172.16.0.0/22"]
+  tgw_id                       = dependency.tgw.outputs.id
+  internal_cidrs               = local.internal_cidrs
+  transit_gateway_routed_cidrs = local.internal_cidrs
 }
