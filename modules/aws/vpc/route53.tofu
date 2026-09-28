@@ -3,7 +3,12 @@
 # private zone without attached VPCs.
 locals {
   create_private_zone = (var.name == var.primary_vpc_name) && length(var.associated_route53_zone_names) > 0
-  associated_zones = toset([for z in var.associated_route53_zone_names : z if z != var.default_route53_zone_name])
+  # The primary VPC is already attached to the default zone inline (below), so skip it there only;
+  # every other VPC still needs an association to it.
+  associated_zones = toset([
+    for z in var.associated_route53_zone_names : z
+    if !(local.create_private_zone && z == var.default_route53_zone_name)
+  ])
 }
 
 # This is a complete hack that creates a private R53 zone and associates the primary/main VPC
@@ -17,22 +22,29 @@ locals {
 # the others.
 resource "aws_route53_zone" "default" {
   count = local.create_private_zone ? 1 : 0
-  name = var.default_route53_zone_name
-  tags = var.tags
+  name  = var.default_route53_zone_name
+  tags  = var.tags
   vpc {
     vpc_id = module.vpc.vpc_id
   }
+
+  # Other VPCs join this zone via aws_route53_zone_association. Without this, the inline vpc
+  # block is treated as the exclusive list and every plan here would try to remove them.
+  lifecycle {
+    ignore_changes = [vpc]
+  }
 }
 
-# This is NOT the primary VPC.  Get all of the associated private zones.
+# Look up the existing private zones this VPC should join: the default zone for non-primary VPCs,
+# plus any other zones in associated_route53_zone_names.
 data "aws_route53_zone" "associated_zones" {
-  for_each = local.associated_zones
-  name = each.value
+  for_each     = local.associated_zones
+  name         = each.value
   private_zone = true
 }
 
 resource "aws_route53_zone_association" "this" {
   for_each = data.aws_route53_zone.associated_zones
-  vpc_id  = module.vpc.vpc_id
-  zone_id = each.value.id
+  vpc_id   = module.vpc.vpc_id
+  zone_id  = each.value.id
 }

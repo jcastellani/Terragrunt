@@ -1,11 +1,9 @@
 # --- TGW attachment for this VPC ---
-# Everything here is gated on var.transit_gateway_name being set, so a VPC that
-# isn't meant to join the TGW just skips the lookup, the attachment, and the routes.
-
-data "aws_caller_identity" "current" {}
+# Everything here is gated on var.tgw_id being set, so a VPC that isn't meant to
+# join the TGW just skips the attachment and the routes.
 
 locals {
-  tgw_enabled = var.transit_gateway_name != null
+  tgw_enabled = var.tgw_id != null
 
   # Static keys so for_each is known at plan time even though the route table
   # IDs themselves aren't created yet.
@@ -23,21 +21,17 @@ locals {
   }
 }
 
-data "aws_ec2_transit_gateway" "this" {
-  count = local.tgw_enabled ? 1 : 0
+# Route the TGW-reachable CIDR ranges out of this VPC's subnet route tables and
+# into the TGW. The VPC's own CIDR stays a local route (more specific), so a
+# broad summary like 10.0.0.0/8 is safe here.
+resource "aws_route" "tgw" {
+  for_each = local.tgw_routes
 
-  filter {
-    name   = "tag:Name"
-    values = [var.transit_gateway_name]
-  }
-  filter {
-    name   = "owner-id"
-    values = [data.aws_caller_identity.current.account_id]
-  }
-  filter {
-    name   = "state"
-    values = ["available"]
-  }
+  route_table_id         = each.value.route_table_id
+  destination_cidr_block = each.value.cidr
+  transit_gateway_id     = var.tgw_id
+
+  depends_on = [aws_ec2_transit_gateway_vpc_attachment.this]
 }
 
 resource "aws_ec2_transit_gateway_vpc_attachment" "this" {
@@ -48,19 +42,6 @@ resource "aws_ec2_transit_gateway_vpc_attachment" "this" {
   tags                                            = var.tags
   transit_gateway_default_route_table_association = true
   transit_gateway_default_route_table_propagation = true
-  transit_gateway_id                              = data.aws_ec2_transit_gateway.this[0].id
+  transit_gateway_id                              = var.tgw_id
   vpc_id                                          = module.vpc.vpc_id
-}
-
-# Route the TGW-reachable CIDR ranges out of this VPC's subnet route tables and
-# into the TGW. The VPC's own CIDR stays a local route (more specific), so a
-# broad summary like 10.0.0.0/8 is safe here.
-resource "aws_route" "tgw" {
-  for_each = local.tgw_routes
-
-  route_table_id         = each.value.route_table_id
-  destination_cidr_block = each.value.cidr
-  transit_gateway_id     = data.aws_ec2_transit_gateway.this[0].id
-
-  depends_on = [aws_ec2_transit_gateway_vpc_attachment.this]
 }
