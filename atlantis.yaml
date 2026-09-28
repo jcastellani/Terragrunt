@@ -198,3 +198,15 @@ projects:
     - "../../../aws_config.hcl"
     - "../../../../env_config.hcl"
     - "../../../../../root.hcl"
+- name: dev/aws/us-east-2/vpc/shared-services
+  dir: config/dev/aws/us-east-2/vpc/shared-services
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*.hcl"
+    - "*.yaml"
+    - "../../../../../../modules/aws/vpc/**"
+    - "../../region_config.hcl"
+    - "../../../aws_config.hcl"
+    - "../../../../env_config.hcl"
+    - "../../../../../root.hcl"
