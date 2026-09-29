@@ -11,7 +11,7 @@ terraform {
 dependency "tgw" {
   config_path                             = "../../tgw"
   mock_outputs                            = { id = "tgw-mock" }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "destroy"]
 }
 
 locals {

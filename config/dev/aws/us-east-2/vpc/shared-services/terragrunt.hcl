@@ -11,7 +11,7 @@ terraform {
 dependency "tgw" {
   config_path                             = "../../tgw"
   mock_outputs                            = { id = "tgw-mock" }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "destroy"]
 }
 
 # main owns the private Route 53 zone this VPC associates with, so it has to exist first.
