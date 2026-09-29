@@ -17,6 +17,13 @@ resource "aws_ec2_client_vpn_authorization_rule" "this" {
   client_vpn_endpoint_id = aws_ec2_client_vpn_endpoint.this.id
   target_network_cidr    = each.value
   authorize_all_groups   = true
+
+  # AWS can take well past the provider's 10-minute default to authorize/revoke these on a
+  # TGW-attached endpoint (26+ minutes has been seen); timing out leaves the rule tainted.
+  timeouts {
+    create = "45m"
+    delete = "45m"
+  }
 }
 
 resource "aws_ec2_client_vpn_endpoint" "this" {
@@ -54,6 +61,12 @@ resource "aws_ec2_client_vpn_route" "this" {
   client_vpn_endpoint_id = aws_ec2_client_vpn_endpoint.this.id
   destination_cidr_block = each.value
   description            = "route to ${each.value}"
+
+  # Same slow AWS-side propagation as the authorization rules above.
+  timeouts {
+    create = "45m"
+    delete = "45m"
+  }
 }
 
 resource "aws_cloudwatch_log_group" "this" {
