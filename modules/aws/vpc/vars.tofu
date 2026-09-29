@@ -64,15 +64,15 @@ variable "internal_cidrs" {
   type        = list(string)
 }
 
+variable "is_primary_vpc_for_env" {
+  description = "Whether this is the environment's primary VPC, which creates the default private Route 53 zone (default_route53_zone_name) that every other VPC associates with. Exactly one VPC per environment should set it, and it must be applied before the others."
+  type        = bool
+  default     = false
+}
+
 variable "name" {
   description = "Name of the VPC, used for its Name tag and as a prefix for related resources."
   type        = string
-}
-
-variable "primary_vpc_name" {
-  description = "Name of the VPC that creates the default private Route 53 zone. The VPC whose name matches is the primary one; it must be applied before any other VPC."
-  type        = string
-  default     = "main"
 }
 
 variable "private_subnet_netnum_offset" {
