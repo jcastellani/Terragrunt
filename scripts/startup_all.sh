@@ -1,19 +1,22 @@
 #!/bin/zsh
 # ------------------------------------------------------------------------------------------------
-# Start up the ops EKS cluster and everything that runs on it -- the reverse of
-# shutdown_ops_cluster.sh.
+# Start up the network, the ops EKS cluster and everything that runs on it -- the reverse of
+# shutdown_all.sh.
 #
-#   scripts/startup_ops_cluster.sh             # asks for confirmation, then applies
-#   scripts/startup_ops_cluster.sh --dry-run   # plan only; changes nothing
+#   scripts/startup_all.sh             # asks for confirmation, then applies
+#   scripts/startup_all.sh --dry-run   # plan only; changes nothing
 #
 # Dry-run plans use -lock=false: they only read state, so they shouldn't wait on (or be blocked by)
 # a real apply, and can't leave a stale lock behind if interrupted.
 #
-# Applies every unit under config/dev/aws/us-east-2/eks/clusters/ops. Units outside it (VPC, TGW,
-# ACM, Route53, ...) must already exist -- ops units read their outputs.
+# Applies both VPCs, client-vpn, and every unit under config/dev/aws/us-east-2/eks/clusters/ops.
+# The TGW, ACM, Route53 and other shared units must already exist -- these units read their outputs.
 #
 # `terragrunt run --all apply` on ops/ would get the dependency order right but not the timing, so
 # this goes in phases:
+#   0. Network: vpc/main (the primary VPC: it creates the private Route 53 zone and hosts the DNS
+#      resolver), then vpc/shared-services (joins that zone), then client-vpn (its DNS servers are
+#      main's resolver). client-vpn can take ~30 minutes: AWS is slow to activate its route/rule.
 #   1. The cluster.
 #   2. Cluster-wide config: node-pools first, so every node from here on lands in a public subnet
 #      (the private ones have no NAT, so pods there can't reach GitHub, SSM, Route53, ...), plus
@@ -25,7 +28,8 @@
 set -euo pipefail
 
 REPO=${0:A:h:h}
-OPS=$REPO/config/dev/aws/us-east-2/eks/clusters/ops
+ENV_DIR=$REPO/config/dev/aws/us-east-2
+OPS=$ENV_DIR/eks/clusters/ops
 REGION=us-east-2
 CLUSTER=ops
 ATLANTIS_HOST=atlantis.firegoattech.com
@@ -40,7 +44,7 @@ die()  { print -P "%F{red}ERROR:%f $*" >&2; exit 1 }
 
 # One unit (its own folder only, not the units nested under it).
 apply_unit() {
-  log "  ${1#$OPS/}"
+  log "  ${1#$ENV_DIR/}"
   if $DRY_RUN; then
     terragrunt run --non-interactive --working-dir "$1" -- plan -lock=false
   else
@@ -50,7 +54,7 @@ apply_unit() {
 
 # A folder and every unit under it, in dependency order.
 apply_stack() {
-  log "  ${1#$OPS/} (and everything under it)"
+  log "  ${1#$ENV_DIR/} (and everything under it)"
   if $DRY_RUN; then
     terragrunt run --all --non-interactive --working-dir "$1" -- plan -lock=false
   else
@@ -90,6 +94,10 @@ if $DRY_RUN; then
   if [[ $STATUS != ACTIVE ]]; then
     # The in-cluster units read the cluster's outputs (no mocks) and need to reach it, so they
     # can't be planned until it's up.
+    log "Phase 0: network"
+    apply_unit "$ENV_DIR/vpc/main"
+    apply_unit "$ENV_DIR/vpc/shared-services"
+    apply_unit "$ENV_DIR/client-vpn"
     log "Phase 1: cluster"
     apply_unit "$OPS"
     log "DRY RUN stopped after phase 1: the other phases can't be planned until the cluster is ACTIVE"
@@ -97,9 +105,17 @@ if $DRY_RUN; then
   fi
 else
   print
-  read -q "?Start up the '$CLUSTER' cluster and everything on it? [y/N] " || { print; die "aborted" }
+  read -q "?Start up the VPCs, the Client VPN, the '$CLUSTER' cluster and everything on it? [y/N] " || { print; die "aborted" }
   print
 fi
+
+# --- phase 0: network ----------------------------------------------------------------------------
+# Idempotent: on a normal restart after shutdown this creates everything; if the network is already
+# up, these are no-op applies.
+log "Phase 0: network"
+apply_unit "$ENV_DIR/vpc/main"
+apply_unit "$ENV_DIR/vpc/shared-services"
+apply_unit "$ENV_DIR/client-vpn"
 
 # --- phase 1: the cluster ------------------------------------------------------------------------
 # Don't start while a previous create/update/delete is still running: applying against a cluster
