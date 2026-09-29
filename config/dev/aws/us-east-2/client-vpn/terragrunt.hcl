@@ -12,26 +12,28 @@ dependency "acm" {
 
   mock_outputs = {
     certificate_arns = {
+      tgw_output                       = "mock-tgw-output"
       (local.endpoint_public_dns_name) = "arn:aws:acm:us-east-2:000000000000:certificate/mock"
     }
   }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "destroy"]
 }
 
 dependency "tgw" {
   config_path                             = "../tgw"
   mock_outputs                            = { id = "tgw-mock" }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "destroy"]
 }
 
 dependency "vpc" {
-  config_path                             = "../vpc/shared-services"
-  mock_outputs                            = { inbound_resolver_ips = ["10.128.3.10", "10.128.4.10"] }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  config_path                             = "../vpc/main"
+  mock_outputs                            = { inbound_resolver_ips = ["10.0.3.10", "10.0.4.10"] }
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "destroy"]
 }
 
 locals {
   aws_cfg                  = read_terragrunt_config(find_in_parent_folders("aws_config.hcl"))
+  client_cidr_block        = "172.16.0.0/22"
   endpoint_public_dns_name = "vpn.${include.root.locals.company_domain}"
   endpoint_public_dns_zone = include.root.locals.company_domain
   env_cfg                  = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
@@ -48,15 +50,15 @@ locals {
 
 inputs = {
   client_common_names = [
-    "jonathan"
+    "jonathan"  #FIXME!
   ]
 
   # Stamped into the CA and client certs -- changing it regenerates both, invalidating every
   # client's .ovpn profile.
   certificate_organization = include.root.locals.company_name
-
-  # Route 53 Resolver inbound endpoint in the shared-services VPC, which is associated with the
-  # private zone. No VPC's VPC+2 resolver is reachable from a TGW-attached endpoint.
+  client_cidr_block        = local.client_cidr_block
+  # Route 53 Resolver inbound endpoint in the main VPC, which owns the private zone. No VPC's VPC+2 resolver is
+  # reachable from a TGW-attached endpoint.
   dns_servers                        = dependency.vpc.outputs.inbound_resolver_ips
   endpoint_public_dns_name           = local.endpoint_public_dns_name
   endpoint_public_dns_zone           = local.endpoint_public_dns_zone
