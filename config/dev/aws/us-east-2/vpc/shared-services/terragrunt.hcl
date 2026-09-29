@@ -28,9 +28,10 @@ locals {
   eks_public_subnet_tags = {
     "kubernetes.io/role/elb" = "1"
   }
-  env_cfg            = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
-  main_aws_zone_name = "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
-  region_config      = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  env_cfg                = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  is_primary_vpc_for_env = false
+  main_aws_zone_name     = "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
+  region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
   tags = merge(
     include.root.locals.tags,
     local.env_cfg.locals.tags,
@@ -49,9 +50,7 @@ inputs = {
   default_route53_zone_name     = local.main_aws_zone_name
   enable_nat_gateway            = false
   enable_vpn_gateway            = false
-  # TGW-attached Client VPN clients can't reach any VPC's VPC+2 resolver, so this VPC hosts the
-  # inbound endpoint they use (see client-vpn's dns_servers).
-  inbound_resolver_allowed_cidrs = ["172.16.0.0/22"]
+  is_primary_vpc_for_env        = local.is_primary_vpc_for_env
   # The below enable EKS nodes to be scheduled on private subnets
   eks_private_subnet_tags = local.eks_private_subnet_tags
   # Same for nodes on public subnets
