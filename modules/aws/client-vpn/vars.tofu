@@ -19,7 +19,6 @@ variable "certificate_organization" {
 variable "client_cidr_block" {
   description = "CIDR pool clients are assigned addresses from. Must be a /12-/22, and must not overlap any VPC CIDR blocks or any authorized_target_cidrs."
   type        = string
-  default     = "172.16.0.0/22"
 }
 
 variable "client_common_names" {
