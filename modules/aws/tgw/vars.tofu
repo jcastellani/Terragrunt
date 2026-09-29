@@ -21,5 +21,4 @@ variable "tags" {
 variable "transit_gateway_cidr_blocks" {
   description = "CIDR blocks for the transit gateway. Required when a Client VPN endpoint attaches directly to it."
   type        = list(string)
-  default     = []
 }
