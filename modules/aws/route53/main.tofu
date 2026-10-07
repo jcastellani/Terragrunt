@@ -36,7 +36,7 @@ resource "aws_route53_zone" "private" {
   dynamic "vpc" {
     for_each = each.value.associated_vpcs
     content {
-      vpc_id = each.value.associated_vpcs.vpc.value
+      vpc_id = vpc.value
     }
   }
 
