@@ -4,8 +4,8 @@ module "policy" {
   for_each = var.policies
 
   name   = each.key
-  description = try(each.value.description, each.key)
-  path = try(each.value.path, "/")
+  description = coalesce(each.value.description, each.key)
+  path = coalesce(each.value.path, "/")
   policy = each.value.policy
   tags = merge(var.tags, try(each.value.tags, {}))
 }
