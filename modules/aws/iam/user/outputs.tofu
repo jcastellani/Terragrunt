@@ -3,7 +3,7 @@ output "arn" {
 }
 
 output "id" {
-  value = aws_iam_user.this.arn
+  value = aws_iam_user.this.id
 }
 
 output "name" {

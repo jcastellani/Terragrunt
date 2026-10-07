@@ -12,11 +12,6 @@ variable "enable_console_access" {
   default = false
 }
 
-variable "save_api_keys_to_ssm" {
-  type    = bool
-  default = false
-}
-
 variable "access_key_id_ssm_name" {
   type    = string
   default = null

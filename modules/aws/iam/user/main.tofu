@@ -5,6 +5,9 @@ resource "aws_iam_user" "this" {
 
 resource "aws_iam_access_key" "this" {
   user     = aws_iam_user.this.name
+  lifecycle {
+    enabled = var.create_api_key
+  }
 }
 
 resource "aws_ssm_parameter" "access_key_id" {
@@ -12,7 +15,7 @@ resource "aws_ssm_parameter" "access_key_id" {
   type     = "String"
   value    = aws_iam_access_key.this.id
   lifecycle {
-    enabled = var.access_key_id_ssm_name != null
+    enabled = var.create_api_key && var.access_key_id_ssm_name != null
     ignore_changes = [value]
   }
 }
@@ -22,7 +25,7 @@ resource "aws_ssm_parameter" "access_key_secret" {
   type     = "SecureString"
   value    = aws_iam_access_key.this.secret
   lifecycle {
-    enabled = var.secret_access_key_ssm_name != null
+    enabled = var.create_api_key && var.secret_access_key_ssm_name != null
     ignore_changes = [value]
   }
 }
