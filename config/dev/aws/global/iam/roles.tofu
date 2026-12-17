@@ -29,15 +29,17 @@ resource "aws_iam_role_policy_attachment" "ecr_admin_attachment" {
 }
 
 locals {
+  allowed_sub = [for branch in local.trusted_github_branches : "${local.sub_prefix}:ref:refs/heads/${branch}"]
+  # FIXME: find a better place for these values
   github_owner         = "jcastellani"
   github_owner_id      = "2117600"
   github_repository    = "basic-rest-api"
   github_repository_id = "1498439397"
-  github_branches      = ["latest", "main", "development", "test"]
-
   oidc_host   = "token.actions.githubusercontent.com"
   sub_prefix  = "repo:${local.github_owner}@${local.github_owner_id}/${local.github_repository}@${local.github_repository_id}"
-  allowed_sub = [for branch in local.github_branches : "${local.sub_prefix}:ref:refs/heads/${branch}"]
+  # GitHub Actions CI builds for the following branches can assume the GitHubActions role and push built images to ECR.
+  # Builds for other branches are not allowed to be pushed at this time.
+  trusted_github_branches      = ["latest", "main", "development", "test"]
 }
 
 data "aws_iam_policy_document" "github_actions_trust_policy" {
