@@ -1,5 +1,5 @@
 resource "aws_iam_group" "admins" {
-  name = "admins"
+  name = "Admins"
 }
 
 # data "aws_iam_policy" "admin_no_billing" {
