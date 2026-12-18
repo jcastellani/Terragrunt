@@ -3,8 +3,9 @@ include "root" {
   expose = true
 }
 
-# This module creates the state bucket itself, so it can't back its own
-# state with it. Override the inherited s3 remote_state with local state.
+# This unit creates the state bucket and the Terraform role everything else uses, so it can't keep
+# its own state in that bucket. Override the inherited s3 remote_state with local state.
+# The state file is gitignored (*.tfstate): keep a backup of it somewhere safe.
 remote_state {
   backend = "local"
   generate = {

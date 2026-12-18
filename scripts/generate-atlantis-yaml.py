@@ -20,10 +20,10 @@ OUTPUT = os.path.join(REPO_ROOT, "atlantis.yaml")
 
 # Units Atlantis must not run, relative to the repo root.
 EXCLUDED = {
-    # Local state (backend "local"): it would end up inside the Atlantis pod.
-    "config/dev/aws/bootstrap/s3",
-    # Manages the Terraform role/user Atlantis itself runs as.
-    "config/dev/aws/bootstrap/iam",
+    # Local state (backend "local"), which would end up inside the Atlantis pod, and it manages the
+    # Terraform role/user Atlantis itself runs as. Skipped today anyway (no terraform source), but
+    # listed so adding one later doesn't hand it to Atlantis.
+    "config/dev/bootstrap",
     # Atlantis redeploying itself would restart the pod partway through its own run.
     "config/dev/aws/us-east-2/eks/clusters/ops/atlantis",
 }
