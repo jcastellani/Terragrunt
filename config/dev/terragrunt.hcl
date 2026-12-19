@@ -4,9 +4,5 @@ include "root" {
 }
 
 locals {
-  env_cfg = read_terragrunt_config("env_config.hcl")
-}
-
-inputs = {
-  tags = local.env_cfg.locals.tags
+  env_cfg = read_terragrunt_config("env.hcl")
 }

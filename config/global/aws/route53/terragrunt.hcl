@@ -66,3 +66,17 @@ inputs = {
   public_zones  = local.public_zones
   private_zones = local.private_zones
 }
+
+# Not in an environment, so no env.hcl: generate the aws provider here, with company-wide tags.
+generate "provider" {
+  path      = "provider.tf"
+  if_exists = "overwrite_terragrunt"
+  contents  = <<EOF
+provider "aws" {
+  region = "${include.root.locals.aws_region}"
+  default_tags {
+    tags = ${jsonencode(include.root.locals.tags)}
+  }
+}
+EOF
+}

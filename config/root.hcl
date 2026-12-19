@@ -1,3 +1,15 @@
+locals {
+  aws_region = local.default_aws_region
+  company_domain = "firegoattech.com"
+  company_slug   = "firegoattech"
+  company_name   = "Fire Goat Technologies"
+  default_aws_region = "us-east-2"
+  tags = {
+    Terraform    = "True"
+    Organization = "${local.company_name}"
+  }
+}
+
 remote_state {
   backend = "s3"
   generate = {
@@ -5,46 +17,16 @@ remote_state {
     if_exists = "overwrite_terragrunt"
   }
   config = {
-    bucket       = "firegoattech-terraform-state"
+    bucket       = "${local.company_slug}-terraform-state"
     key          = "${path_relative_to_include()}/terraform.tfstate"
-    region       = "us-east-2"
+    region       = local.default_aws_region
     encrypt      = true
     use_lockfile = true
   }
 }
 
-locals {
-  company_domain = "firegoattech.com"
-  company_slug   = "firegoattech"
-  company_name   = "Fire Goat Technologies"
-  tags = {
-    Terraform    = "True"
-    Organization = "${local.company_name}"
-  }
-
-  # Region for the generated aws provider. Read (not included) from the nearest
-  # region_config.hcl; falls back for configs that have none (e.g. global/).
-  region = try(
-    read_terragrunt_config(find_in_parent_folders("region_config.hcl")).locals.aws_region_name,
-    "us-east-2",
-  )
-}
-
-inputs = {
-  tags = local.tags
-}
-
-# Every unit includes this file, so provider + version pins are generated here.
-generate "provider" {
-  path      = "provider.tf"
-  if_exists = "overwrite_terragrunt"
-  contents  = <<EOF
-provider "aws" {
-  region = "${local.region}"
-}
-EOF
-}
-
+# Every unit includes this file, so version pins are generated here. The aws provider block is
+# generated per environment (config/<env>/env.hcl), since it carries environment-specific tags.
 generate "versions" {
   path      = "versions.tofu"
   if_exists = "overwrite_terragrunt"
