@@ -4,37 +4,6 @@ automerge: false
 parallel_plan: false
 parallel_apply: false
 projects:
-- name: aws/global/route53
-  dir: config/aws/global/route53
-  autoplan:
-    enabled: true
-    when_modified:
-    - "*.hcl"
-    - "*.yaml"
-    - "../../../../modules/aws/route53/**"
-    - "../../../root.hcl"
-- name: dev/aws/global/iam/groups
-  dir: config/dev/aws/global/iam/groups
-  autoplan:
-    enabled: true
-    when_modified:
-    - "*.hcl"
-    - "*.yaml"
-    - "../../../../../../modules/aws/iam/group/**"
-    - "../../../aws_config.hcl"
-    - "../../../../env_config.hcl"
-    - "../../../../../root.hcl"
-- name: dev/aws/global/iam/policies
-  dir: config/dev/aws/global/iam/policies
-  autoplan:
-    enabled: true
-    when_modified:
-    - "*.hcl"
-    - "*.yaml"
-    - "../../../../../../modules/aws/iam/policy/**"
-    - "../../../aws_config.hcl"
-    - "../../../../env_config.hcl"
-    - "../../../../../root.hcl"
 - name: dev/aws/us-east-2/acm
   dir: config/dev/aws/us-east-2/acm
   autoplan:
@@ -43,9 +12,9 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../modules/aws/acm/**"
-    - "../region_config.hcl"
-    - "../../aws_config.hcl"
-    - "../../../env_config.hcl"
+    - "../region.hcl"
+    - "../../aws.hcl"
+    - "../../../env.hcl"
     - "../../../../root.hcl"
 - name: dev/aws/us-east-2/client-vpn
   dir: config/dev/aws/us-east-2/client-vpn
@@ -55,9 +24,9 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../modules/aws/client-vpn/**"
-    - "../region_config.hcl"
-    - "../../aws_config.hcl"
-    - "../../../env_config.hcl"
+    - "../region.hcl"
+    - "../../aws.hcl"
+    - "../../../env.hcl"
     - "../../../../root.hcl"
 - name: dev/aws/us-east-2/ecr/basic-rest-api
   dir: config/dev/aws/us-east-2/ecr/basic-rest-api
@@ -67,9 +36,9 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../../modules/aws/ecr/**"
-    - "../../region_config.hcl"
-    - "../../../aws_config.hcl"
-    - "../../../../env_config.hcl"
+    - "../../region.hcl"
+    - "../../../aws.hcl"
+    - "../../../../env.hcl"
     - "../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops
   dir: config/dev/aws/us-east-2/eks/clusters/ops
@@ -79,9 +48,9 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../../../modules/aws/eks/**"
-    - "../../../region_config.hcl"
-    - "../../../../aws_config.hcl"
-    - "../../../../../env_config.hcl"
+    - "../../../region.hcl"
+    - "../../../../aws.hcl"
+    - "../../../../../env.hcl"
     - "../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/alb-ingress-class
   dir: config/dev/aws/us-east-2/eks/clusters/ops/alb-ingress-class
@@ -92,9 +61,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../modules/aws/eks/alb-ingress-class/**"
     - "../cluster_config.hcl"
-    - "../../../../region_config.hcl"
-    - "../../../../../aws_config.hcl"
-    - "../../../../../../env_config.hcl"
+    - "../../../../region.hcl"
+    - "../../../../../aws.hcl"
+    - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
@@ -105,9 +74,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../../modules/aws/external-secrets/secrets/**"
     - "../../cluster_config.hcl"
-    - "../../../../../region_config.hcl"
-    - "../../../../../../aws_config.hcl"
-    - "../../../../../../../env_config.hcl"
+    - "../../../../../region.hcl"
+    - "../../../../../../aws.hcl"
+    - "../../../../../../../env.hcl"
     - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/external-dns
   dir: config/dev/aws/us-east-2/eks/clusters/ops/external-dns
@@ -118,9 +87,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../modules/aws/helm/**"
     - "../cluster_config.hcl"
-    - "../../../../region_config.hcl"
-    - "../../../../../aws_config.hcl"
-    - "../../../../../../env_config.hcl"
+    - "../../../../region.hcl"
+    - "../../../../../aws.hcl"
+    - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/external-secrets/crds
   dir: config/dev/aws/us-east-2/eks/clusters/ops/external-secrets/crds
@@ -131,9 +100,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../../modules/aws/external-secrets/crds/**"
     - "../../cluster_config.hcl"
-    - "../../../../../region_config.hcl"
-    - "../../../../../../aws_config.hcl"
-    - "../../../../../../../env_config.hcl"
+    - "../../../../../region.hcl"
+    - "../../../../../../aws.hcl"
+    - "../../../../../../../env.hcl"
     - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/external-secrets/secrets
   dir: config/dev/aws/us-east-2/eks/clusters/ops/external-secrets/secrets
@@ -144,9 +113,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../../modules/aws/external-secrets/secrets/**"
     - "../../cluster_config.hcl"
-    - "../../../../../region_config.hcl"
-    - "../../../../../../aws_config.hcl"
-    - "../../../../../../../env_config.hcl"
+    - "../../../../../region.hcl"
+    - "../../../../../../aws.hcl"
+    - "../../../../../../../env.hcl"
     - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/node-pools
   dir: config/dev/aws/us-east-2/eks/clusters/ops/node-pools
@@ -157,9 +126,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../modules/aws/eks/node-pools/**"
     - "../cluster_config.hcl"
-    - "../../../../region_config.hcl"
-    - "../../../../../aws_config.hcl"
-    - "../../../../../../env_config.hcl"
+    - "../../../../region.hcl"
+    - "../../../../../aws.hcl"
+    - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/storage-class
   dir: config/dev/aws/us-east-2/eks/clusters/ops/storage-class
@@ -170,9 +139,9 @@ projects:
     - "*.yaml"
     - "../../../../../../../../modules/aws/eks/storage-class/**"
     - "../cluster_config.hcl"
-    - "../../../../region_config.hcl"
-    - "../../../../../aws_config.hcl"
-    - "../../../../../../env_config.hcl"
+    - "../../../../region.hcl"
+    - "../../../../../aws.hcl"
+    - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/tgw
   dir: config/dev/aws/us-east-2/tgw
@@ -182,9 +151,9 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../modules/aws/tgw/**"
-    - "../region_config.hcl"
-    - "../../aws_config.hcl"
-    - "../../../env_config.hcl"
+    - "../region.hcl"
+    - "../../aws.hcl"
+    - "../../../env.hcl"
     - "../../../../root.hcl"
 - name: dev/aws/us-east-2/vpc/main
   dir: config/dev/aws/us-east-2/vpc/main
@@ -194,9 +163,9 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../../modules/aws/vpc/**"
-    - "../../region_config.hcl"
-    - "../../../aws_config.hcl"
-    - "../../../../env_config.hcl"
+    - "../../region.hcl"
+    - "../../../aws.hcl"
+    - "../../../../env.hcl"
     - "../../../../../root.hcl"
 - name: dev/aws/us-east-2/vpc/shared-services
   dir: config/dev/aws/us-east-2/vpc/shared-services
@@ -206,7 +175,16 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../../../modules/aws/vpc/**"
-    - "../../region_config.hcl"
-    - "../../../aws_config.hcl"
-    - "../../../../env_config.hcl"
+    - "../../region.hcl"
+    - "../../../aws.hcl"
+    - "../../../../env.hcl"
     - "../../../../../root.hcl"
+- name: global/aws/route53
+  dir: config/global/aws/route53
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*.hcl"
+    - "*.yaml"
+    - "../../../../modules/aws/route53/**"
+    - "../../../root.hcl"

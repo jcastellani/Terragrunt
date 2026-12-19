@@ -89,17 +89,17 @@ class ModuleDirTest(FakeRepo):
 class SharedConfigFilesTest(FakeRepo):
     def test_collects_config_files_from_nearest_parent_up_to_config(self):
         write(self.root, "config/root.hcl")
-        write(self.root, "config/dev/env_config.hcl")
-        write(self.root, "config/dev/aws/aws_config.hcl")
-        write(self.root, "config/dev/aws/us-east-2/region_config.hcl")
+        write(self.root, "config/dev/env.hcl")
+        write(self.root, "config/dev/aws/aws.hcl")
+        write(self.root, "config/dev/aws/us-east-2/region.hcl")
         write(self.root, "config/dev/aws/us-east-2/vpc/terragrunt.hcl")
 
         self.assertEqual(
             gen.shared_config_files("config/dev/aws/us-east-2/vpc"),
             [
-                "config/dev/aws/us-east-2/region_config.hcl",
-                "config/dev/aws/aws_config.hcl",
-                "config/dev/env_config.hcl",
+                "config/dev/aws/us-east-2/region.hcl",
+                "config/dev/aws/aws.hcl",
+                "config/dev/env.hcl",
                 "config/root.hcl",
             ],
         )
@@ -173,7 +173,7 @@ class FindUnitsTest(FakeRepo):
 class MainTest(FakeRepo):
     def test_generates_project_entries(self):
         write(self.root, "config/root.hcl")
-        write(self.root, "config/dev/env_config.hcl")
+        write(self.root, "config/dev/env.hcl")
         write(self.root, "config/dev/aws/vpc/terragrunt.hcl", 'terraform {\n  source = "../../../../modules/aws/vpc"\n}\n')
         write(self.root, "config/dev/aws/remote/terragrunt.hcl", 'terraform {\n  source = "tfr:///x/y/aws"\n}\n')
 
@@ -193,7 +193,7 @@ projects:
     when_modified:
     - "*.hcl"
     - "*.yaml"
-    - "../../env_config.hcl"
+    - "../../env.hcl"
     - "../../../root.hcl"
 - name: dev/aws/vpc
   dir: config/dev/aws/vpc
@@ -203,7 +203,7 @@ projects:
     - "*.hcl"
     - "*.yaml"
     - "../../../../modules/aws/vpc/**"
-    - "../../env_config.hcl"
+    - "../../env.hcl"
     - "../../../root.hcl"
 """,
         )

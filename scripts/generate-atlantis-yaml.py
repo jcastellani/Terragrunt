@@ -28,8 +28,8 @@ EXCLUDED = {
     "config/dev/aws/us-east-2/eks/clusters/ops/atlantis",
 }
 
-# Shared config that units read from parent directories via find_in_parent_folders().
-SHARED_CONFIG = re.compile(r"^(root|[a-z_]+_config)\.hcl$")
+# Shared config that units read or include from parent directories via find_in_parent_folders().
+SHARED_CONFIG = re.compile(r"^(root|env|aws|region|[a-z_]+_config)\.hcl$")
 SOURCE = re.compile(r'^\s*source\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
