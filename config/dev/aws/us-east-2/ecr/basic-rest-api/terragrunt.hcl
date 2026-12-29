@@ -3,13 +3,17 @@ include "root" {
   expose = true
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 locals {
   aws_account_id = get_aws_account_id()
   mutable_tags = ["latest", "main", "development", "test"]
 }
 
 terraform {
-  source = "../../../../../../modules/aws/ecr"
+  source = "${get_repo_root()}/modules/aws/ecr"
 }
 
 inputs = {

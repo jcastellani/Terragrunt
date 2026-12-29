@@ -3,12 +3,16 @@ include "root" {
   expose = true
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 terraform {
-  source = "../../../../../modules/aws/acm/"
+  source = "${get_repo_root()}/modules/aws/acm/"
 }
 
 dependency "route53" {
-  config_path = "../../../../aws/global/route53"
+  config_path = "${get_repo_root()}/config/global/aws/route53"
 
   mock_outputs = {
     public_zone_ids = {
