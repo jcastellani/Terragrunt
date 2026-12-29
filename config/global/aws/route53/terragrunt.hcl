@@ -15,11 +15,29 @@ locals {
       "20 fwd2.porkbun.com"
     ]
   }
+  # The company website, hosted on Wix and connected by "pointing" (the domain's DNS stays here).
+  # The values below are the ones Wix gives for that connection.
+  wix_site = {
+    apex_addresses = ["185.230.63.107"]
+    www_cname_target     = "pointing.wixdns.net"
+  }
   private_zones = []
   public_zones = [
     {
       name = include.root.locals.company_domain
       records = [
+        {
+          name   = include.root.locals.company_domain
+          ttl    = 3600
+          type   = "A"
+          values = local.wix_site.apex_addresses
+        },
+        {
+          name   = "www.${include.root.locals.company_domain}"
+          ttl    = 3600
+          type   = "CNAME"
+          values = [local.wix_site.www_cname_target]
+        },
         {
           name   = include.root.locals.company_domain
           ttl    = 300
