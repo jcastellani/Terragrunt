@@ -122,6 +122,9 @@ locals {
     # With "terraform", Atlantis runs HashiCorp Terraform, which can't use the OpenTofu lock files.
     defaultTFDistribution = "opentofu"
     defaultTFVersion      = "1.12.1"
+    environment = {
+      ATLANTIS_AUTOMERGE_METHOD: "rebase"
+    }
 
     # Custom image (./Dockerfile): the official one plus terragrunt and the aws CLI.
     image = {
