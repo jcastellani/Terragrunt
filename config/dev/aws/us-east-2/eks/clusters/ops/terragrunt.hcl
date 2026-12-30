@@ -3,6 +3,10 @@ include "root" {
   expose = true
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 dependency "vpc" {
   config_path = "../../../vpc/main"
   mock_outputs = {
@@ -12,14 +16,14 @@ dependency "vpc" {
 }
 
 terraform {
-  source = "../../../../../../../modules/aws/eks"
+  source = "${get_repo_root()}/modules/aws/eks"
 }
 
 locals {
-  aws_cfg     = read_terragrunt_config(find_in_parent_folders("aws_config.hcl"))
+  aws_cfg     = read_terragrunt_config(find_in_parent_folders("aws.hcl"))
   cluster_cfg = read_terragrunt_config("cluster_config.hcl")
-  env_cfg     = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
-  region_cfg  = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  env_cfg     = read_terragrunt_config(find_in_parent_folders("env.hcl"))
+  region_cfg  = read_terragrunt_config(find_in_parent_folders("region.hcl"))
   local_tags = {
     ClusterName = local.cluster_cfg.locals.cluster_name
     EKS         = "True"
@@ -36,7 +40,7 @@ locals {
 
 inputs = {
   admin_principal_arns   = local.cluster_cfg.locals.cluster_admins
-  aws_region             = local.region_cfg.locals.aws_region_name
+  aws_region             = local.region_cfg.locals.aws_region
   cluster_name           = local.cluster_cfg.locals.cluster_name
   endpoint_public_access = local.cluster_cfg.locals.endpoint_public_access
   kubernetes_version     = local.cluster_cfg.locals.kubernetes_version

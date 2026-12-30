@@ -3,6 +3,10 @@ include "root" {
   expose = true
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 dependency "cluster" {
   config_path = "../"
 }
@@ -18,7 +22,7 @@ generate "helm_provider" {
         exec = {
           api_version = "client.authentication.k8s.io/v1beta1"
           command     = "aws"
-          args        = ["eks", "get-token", "--cluster-name", "${dependency.cluster.outputs.cluster_name}", "--region", "${local.region_config.locals.aws_region_name}", "--output", "json"]
+          args        = ["eks", "get-token", "--cluster-name", "${dependency.cluster.outputs.cluster_name}", "--region", "${local.region_config.locals.aws_region}", "--output", "json"]
         }
       }
     }
@@ -37,7 +41,7 @@ locals {
     include.root.locals.company_domain,
     "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
   ]
-  env_cfg           = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  env_cfg           = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   helm_release_name = local.chart_name
   pod_identity_policies = [
     {
@@ -58,7 +62,7 @@ locals {
   # Careful here.  The line below assume that our Helm release name uses "-" to separate
   # the name components.
   pod_identity_role_name = join("", [for word in split("-", local.helm_release_name) : title(word)])
-  region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config          = read_terragrunt_config(find_in_parent_folders("region.hcl"))
   service_account_name   = local.helm_release_name
   values = yamlencode({
     domainFilters = [

@@ -4,8 +4,12 @@ include "root" {
   path           = find_in_parent_folders("root.hcl")
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 terraform {
-  source = "../../../../../../modules/aws/vpc"
+  source = "${get_repo_root()}/modules/aws/vpc"
 }
 
 dependency "tgw" {
@@ -23,11 +27,11 @@ locals {
   eks_public_subnet_tags = {
     "kubernetes.io/role/elb" = "1"
   }
-  env_cfg = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  env_cfg = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   # Everything TGW-reachable (all VPCs) plus the Client VPN endpoint pool.
   internal_cidrs         = ["10.0.0.0/8", "172.16.0.0/22"]
   is_primary_vpc_for_env = true
-  region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config          = read_terragrunt_config(find_in_parent_folders("region.hcl"))
   tags = merge(
     include.root.locals.tags,
     local.env_cfg.locals.tags,

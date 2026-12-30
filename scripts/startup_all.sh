@@ -3,26 +3,34 @@
 # Start up the network, the ops EKS cluster and everything that runs on it -- the reverse of
 # shutdown_all.sh.
 #
-#   scripts/startup_all.sh             # asks for confirmation, then applies
-#   scripts/startup_all.sh --dry-run   # plan only; changes nothing
+#   scripts/startup_all.sh                 # asks for confirmation, then applies
+#   scripts/startup_all.sh --dry-run       # plan only; changes nothing
+#   scripts/startup_all.sh --vpn           # also start the Client VPN (off by default)
+#   scripts/startup_all.sh --dry-run --vpn
+#
+# After the cluster is up, your kubeconfig ($KUBECONFIG, else ~/.kube/config) is updated to point at
+# it, authenticating as AWS profile $KUBE_PROFILE (default terraform@fgt). Not in a dry run.
 #
 # Dry-run plans use -lock=false: they only read state, so they shouldn't wait on (or be blocked by)
 # a real apply, and can't leave a stale lock behind if interrupted.
 #
-# Applies both VPCs, client-vpn, and every unit under config/dev/aws/us-east-2/eks/clusters/ops.
+# Applies both VPCs, client-vpn (only with --vpn), and every unit under
+# config/dev/aws/us-east-2/eks/clusters/ops. Without --vpn, client-vpn is left as it is: not
+# created, and not destroyed if it's already up.
 # The TGW, ACM, Route53 and other shared units must already exist -- these units read their outputs.
 #
 # `terragrunt run --all apply` on ops/ would get the dependency order right but not the timing, so
 # this goes in phases:
 #   0. Network: vpc/main (the primary VPC: it creates the private Route 53 zone and hosts the DNS
-#      resolver), then vpc/shared-services (joins that zone), then client-vpn (its DNS servers are
-#      main's resolver). client-vpn can take ~30 minutes: AWS is slow to activate its route/rule.
+#      resolver), then vpc/shared-services (joins that zone), then, with --vpn, client-vpn (its DNS
+#      servers are main's resolver). client-vpn can take ~30+ minutes: AWS is slow to activate its
+#      route/rule.
 #   1. The cluster.
 #   2. Cluster-wide config: node-pools first, so every node from here on lands in a public subnet
 #      (the private ones have no NAT, so pods there can't reach GitHub, SSM, Route53, ...), plus
 #      the gp3 StorageClass and alb IngressClass that workloads' volumes and Ingresses need.
-#   3. Add-ons: external-secrets (CRDs, then stores), external-dns.
-#   4. Atlantis (its secrets, then the release). Then wait until it's reachable over HTTPS.
+#   3. Add-ons: external-dns.
+#   4. Atlantis (its namespace and Secrets, copied from SSM, then the release). Then wait until it's reachable over HTTPS.
 # All applies are idempotent, so re-running after a failure picks up where it stopped.
 # ------------------------------------------------------------------------------------------------
 set -euo pipefail
@@ -34,9 +42,19 @@ REGION=us-east-2
 CLUSTER=ops
 ATLANTIS_HOST=atlantis.firegoattech.com
 WAIT_SECS=600
+# AWS profile your own kubeconfig entry for the cluster authenticates as (kubectl, kubens, ...).
+KUBE_PROFILE=${KUBE_PROFILE:-terraform@fgt}
 
 DRY_RUN=false
-[[ ${1:-} == --dry-run ]] && DRY_RUN=true
+START_VPN=false
+for arg in "$@"; do
+  case $arg in
+    --dry-run) DRY_RUN=true ;;
+    --vpn)     START_VPN=true ;;
+    -h|--help) print "usage: ${0:t} [--dry-run] [--vpn]"; exit 0 ;;
+    *)         print -u2 "usage: ${0:t} [--dry-run] [--vpn]"; exit 2 ;;
+  esac
+done
 
 log()  { print -P "%F{cyan}==>%f $*" }
 warn() { print -P "%F{yellow}WARN:%f $*" >&2 }
@@ -87,6 +105,7 @@ STATUS=$(cluster_status)
 
 log "AWS identity: $IDENTITY"
 log "Cluster:      $CLUSTER ($REGION), status: $STATUS"
+log "Client VPN:   $($START_VPN && echo start || echo "skip (pass --vpn to start it)")"
 [[ $STATUS == FAILED ]] && die "cluster is in FAILED state; fix or delete it by hand first"
 
 if $DRY_RUN; then
@@ -97,7 +116,7 @@ if $DRY_RUN; then
     log "Phase 0: network"
     apply_unit "$ENV_DIR/vpc/main"
     apply_unit "$ENV_DIR/vpc/shared-services"
-    apply_unit "$ENV_DIR/client-vpn"
+    $START_VPN && apply_unit "$ENV_DIR/client-vpn"
     log "Phase 1: cluster"
     apply_unit "$OPS"
     log "DRY RUN stopped after phase 1: the other phases can't be planned until the cluster is ACTIVE"
@@ -105,7 +124,9 @@ if $DRY_RUN; then
   fi
 else
   print
-  read -q "?Start up the VPCs, the Client VPN, the '$CLUSTER' cluster and everything on it? [y/N] " || { print; die "aborted" }
+  VPN_TEXT=""
+  $START_VPN && VPN_TEXT=", the Client VPN"
+  read -q "?Start up the VPCs${VPN_TEXT}, the '$CLUSTER' cluster and everything on it? [y/N] " || { print; die "aborted" }
   print
 fi
 
@@ -115,7 +136,11 @@ fi
 log "Phase 0: network"
 apply_unit "$ENV_DIR/vpc/main"
 apply_unit "$ENV_DIR/vpc/shared-services"
-apply_unit "$ENV_DIR/client-vpn"
+if $START_VPN; then
+  apply_unit "$ENV_DIR/client-vpn"
+else
+  log "  client-vpn: skipped (pass --vpn to start it)"
+fi
 
 # --- phase 1: the cluster ------------------------------------------------------------------------
 # Don't start while a previous create/update/delete is still running: applying against a cluster
@@ -131,8 +156,18 @@ log "Phase 1: cluster"
 apply_unit "$OPS"
 $DRY_RUN || aws eks wait cluster-active --name $CLUSTER --region $REGION
 
-# A throwaway kubeconfig, so the user's own isn't touched. Created after phase 1, since a
-# recreated cluster gets a new endpoint.
+# Point the user's own kubeconfig ($KUBECONFIG, else ~/.kube/config) at the new cluster: a recreated
+# cluster gets a new endpoint, so the old entry stops resolving. Done here, before the remaining
+# phases, so it's fresh even if one of them fails. The entry runs get-token as KUBE_PROFILE, which
+# must be in the cluster's access entries (cluster_admins in cluster_config.hcl).
+if ! $DRY_RUN; then
+  log "Updating your kubeconfig for '$CLUSTER' (as AWS profile $KUBE_PROFILE)"
+  aws eks update-kubeconfig --name $CLUSTER --region $REGION --profile "$KUBE_PROFILE" >/dev/null \
+    || warn "couldn't update your kubeconfig; run: aws eks update-kubeconfig --name $CLUSTER --region $REGION --profile $KUBE_PROFILE"
+fi
+
+# The script's own throwaway kubeconfig, using the script's credentials rather than KUBE_PROFILE.
+# Created after phase 1, since a recreated cluster gets a new endpoint.
 export KUBECONFIG=$(mktemp -t ops-kubeconfig)
 trap 'rm -f "$KUBECONFIG"' EXIT
 aws eks update-kubeconfig --name $CLUSTER --region $REGION --kubeconfig "$KUBECONFIG" >/dev/null
@@ -152,9 +187,8 @@ if [[ -n $FAILED ]]; then
 fi
 
 # --- phase 3: add-ons ------------------------------------------------------------------------------
-log "Phase 3: external-secrets, external-dns"
-apply_stack "$OPS/external-secrets"
-apply_unit  "$OPS/external-dns"
+log "Phase 3: external-dns"
+apply_unit "$OPS/external-dns"
 
 # --- phase 4: Atlantis -----------------------------------------------------------------------------
 log "Phase 4: Atlantis"

@@ -4,8 +4,12 @@ include "root" {
   path           = find_in_parent_folders("root.hcl")
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 terraform {
-  source = "../../../../../../modules/aws/vpc"
+  source = "${get_repo_root()}/modules/aws/vpc"
 }
 
 dependency "tgw" {
@@ -28,10 +32,10 @@ locals {
   eks_public_subnet_tags = {
     "kubernetes.io/role/elb" = "1"
   }
-  env_cfg                = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  env_cfg                = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   is_primary_vpc_for_env = false
   main_aws_zone_name     = "${local.env_cfg.locals.deployment_environment}.${include.root.locals.company_domain}"
-  region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config          = read_terragrunt_config(find_in_parent_folders("region.hcl"))
   tags = merge(
     include.root.locals.tags,
     local.env_cfg.locals.tags,

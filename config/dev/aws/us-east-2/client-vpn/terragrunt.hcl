@@ -32,13 +32,13 @@ dependency "vpc" {
 }
 
 locals {
-  aws_cfg                  = read_terragrunt_config(find_in_parent_folders("aws_config.hcl"))
+  aws_cfg                  = read_terragrunt_config(find_in_parent_folders("aws.hcl"))
   client_cidr_block        = "172.16.0.0/22"
   endpoint_public_dns_name = "vpn.${include.root.locals.company_domain}"
   endpoint_public_dns_zone = include.root.locals.company_domain
-  env_cfg                  = read_terragrunt_config(find_in_parent_folders("env_config.hcl"))
+  env_cfg                  = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   log_retention_days       = 7
-  region_config             = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config             = read_terragrunt_config(find_in_parent_folders("region.hcl"))
   tags = merge(
     include.root.locals.tags,
     local.env_cfg.locals.tags,

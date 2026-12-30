@@ -3,6 +3,10 @@ include "root" {
   expose = true
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 dependency "cluster" {
   config_path = "../"
 }
@@ -28,7 +32,7 @@ generate "kubernetes_provider" {
       exec {
         api_version = "client.authentication.k8s.io/v1beta1"
         command     = "aws"
-        args        = ["eks", "get-token", "--cluster-name", "${local.cluster_config.locals.cluster_name}", "--region", "${local.region_config.locals.aws_region_name}", "--output", "json"]
+        args        = ["eks", "get-token", "--cluster-name", "${local.cluster_config.locals.cluster_name}", "--region", "${local.region_config.locals.aws_region}", "--output", "json"]
       }
     }
   EOF
@@ -40,7 +44,7 @@ terraform {
 
 locals {
   cluster_config = read_terragrunt_config(find_in_parent_folders("cluster_config.hcl"))
-  region_config  = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config  = read_terragrunt_config(find_in_parent_folders("region.hcl"))
 }
 
 inputs = {

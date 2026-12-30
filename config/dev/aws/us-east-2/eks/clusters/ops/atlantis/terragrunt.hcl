@@ -3,6 +3,10 @@ include "root" {
   expose = true
 }
 
+include "env" {
+  path = find_in_parent_folders("env.hcl")
+}
+
 terraform {
   source = "${get_repo_root()}/modules/aws/helm"
 }
@@ -14,7 +18,7 @@ dependency "cluster" {
 # The Atlantis pod can't start without the atlantis-vcs Secret, and helm_release waits for it to
 # become ready, so the secrets unit (which also creates the namespace) has to be applied first.
 dependencies {
-  paths = ["./secrets", "../alb-ingress-class", "../storage-class"]
+  paths = ["./iam", "./secrets", "../alb-ingress-class", "../storage-class"]
 }
 
 # The shared config/dev/aws/terragrunt.hcl is not in this unit's include chain (units only
@@ -32,7 +36,7 @@ generate "helm_provider" {
         exec = {
           api_version = "client.authentication.k8s.io/v1beta1"
           command     = "aws"
-          args        = ["eks", "get-token", "--cluster-name", "${local.cluster_name}", "--region", "${local.region_config.locals.aws_region_name}", "--output", "json"]
+          args        = ["eks", "get-token", "--cluster-name", "${local.cluster_name}", "--region", "${local.region_config.locals.aws_region}", "--output", "json"]
         }
       }
     }
@@ -60,7 +64,7 @@ locals {
   # Careful here.  The line below assumes that our Helm release name uses "-" to separate
   # the name components.
   pod_identity_role_name = join("", [for word in split("-", local.helm_release_name) : title(word)])
-  region_config          = read_terragrunt_config(find_in_parent_folders("region_config.hcl"))
+  region_config          = read_terragrunt_config(find_in_parent_folders("region.hcl"))
   service_account_name   = local.helm_release_name
 
   # Server-side repos.yaml. The workflow runs terragrunt instead of tofu; the projects themselves are
@@ -125,7 +129,7 @@ locals {
 
     # Custom image (./Dockerfile): the official one plus terragrunt and the aws CLI.
     image = {
-      repository = "${get_aws_account_id()}.dkr.ecr.${local.region_config.locals.aws_region_name}.amazonaws.com/fgt/atlantis"
+      repository = "${get_aws_account_id()}.dkr.ecr.${local.region_config.locals.aws_region}.amazonaws.com/fgt/atlantis"
       tag        = "v0.2.3"
     }
     ingress = {
@@ -143,7 +147,7 @@ locals {
         "alb.ingress.kubernetes.io/healthcheck-path" = "/healthz"
       }
     }
-    # Web UI login (username/password keys), from the atlantis-basic-auth ExternalSecret in ./secrets.
+    # Web UI login (username/password keys), from the atlantis-basic-auth Secret in ./secrets.
     basicAuthSecretName = "atlantis-basic-auth"
     # Sized for the terragrunt/tofu runs, not the Atlantis server itself: a plan needs ~512-768Mi
     # (tested in the image; every unit loads all four providers from root.hcl), and 128Mi
@@ -189,12 +193,12 @@ locals {
         role_arn          = arn:aws:iam::${get_aws_account_id()}:role/Terraform
         credential_source = EcsContainer
         role_session_name = atlantis
-        region            = ${local.region_config.locals.aws_region_name}
+        region            = ${local.region_config.locals.aws_region}
       EOT
     }
 
-    # GitHub token and webhook secret come from the atlantis-vcs Secret (see ./secrets), which
-    # has the github_token and github_secret keys the chart expects.
+    # GitHub App key and webhook secret come from the atlantis-vcs Secret (see ./secrets), which
+    # has the key.pem and github_secret keys the chart expects.
     vcsSecretName = "atlantis-vcs"
     githubApp = {
       id   = "5052695" # a string, or Helm renders it as 5.052695e+06
