@@ -28,6 +28,18 @@ projects:
     - "../../aws.hcl"
     - "../../../env.hcl"
     - "../../../../root.hcl"
+- name: dev/aws/us-east-2/ecr/atlantis
+  dir: config/dev/aws/us-east-2/ecr/atlantis
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*.hcl"
+    - "*.yaml"
+    - "../../../../../../modules/aws/ecr/**"
+    - "../../region.hcl"
+    - "../../../aws.hcl"
+    - "../../../../env.hcl"
+    - "../../../../../root.hcl"
 - name: dev/aws/us-east-2/ecr/basic-rest-api
   dir: config/dev/aws/us-east-2/ecr/basic-rest-api
   autoplan:
@@ -65,6 +77,19 @@ projects:
     - "../../../../../aws.hcl"
     - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
+- name: dev/aws/us-east-2/eks/clusters/ops/atlantis/iam
+  dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/iam
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*.hcl"
+    - "*.yaml"
+    - "../../../../../../../../../modules/aws/iam/user/**"
+    - "../../cluster_config.hcl"
+    - "../../../../../region.hcl"
+    - "../../../../../../aws.hcl"
+    - "../../../../../../../env.hcl"
+    - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   autoplan:
@@ -72,7 +97,7 @@ projects:
     when_modified:
     - "*.hcl"
     - "*.yaml"
-    - "../../../../../../../../../modules/aws/external-secrets/secrets/**"
+    - "../../../../../../../../../modules/aws/k8s-secrets-from-ssm/**"
     - "../../cluster_config.hcl"
     - "../../../../../region.hcl"
     - "../../../../../../aws.hcl"
@@ -91,32 +116,6 @@ projects:
     - "../../../../../aws.hcl"
     - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
-- name: dev/aws/us-east-2/eks/clusters/ops/external-secrets/crds
-  dir: config/dev/aws/us-east-2/eks/clusters/ops/external-secrets/crds
-  autoplan:
-    enabled: true
-    when_modified:
-    - "*.hcl"
-    - "*.yaml"
-    - "../../../../../../../../../modules/aws/external-secrets/crds/**"
-    - "../../cluster_config.hcl"
-    - "../../../../../region.hcl"
-    - "../../../../../../aws.hcl"
-    - "../../../../../../../env.hcl"
-    - "../../../../../../../../root.hcl"
-- name: dev/aws/us-east-2/eks/clusters/ops/external-secrets/secrets
-  dir: config/dev/aws/us-east-2/eks/clusters/ops/external-secrets/secrets
-  autoplan:
-    enabled: true
-    when_modified:
-    - "*.hcl"
-    - "*.yaml"
-    - "../../../../../../../../../modules/aws/external-secrets/secrets/**"
-    - "../../cluster_config.hcl"
-    - "../../../../../region.hcl"
-    - "../../../../../../aws.hcl"
-    - "../../../../../../../env.hcl"
-    - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/node-pools
   dir: config/dev/aws/us-east-2/eks/clusters/ops/node-pools
   autoplan:
