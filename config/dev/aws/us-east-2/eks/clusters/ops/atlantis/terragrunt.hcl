@@ -18,7 +18,7 @@ dependency "cluster" {
 # The Atlantis pod can't start without the atlantis-vcs Secret, and helm_release waits for it to
 # become ready, so the secrets unit (which also creates the namespace) has to be applied first.
 dependencies {
-  paths = ["./iam", "./secrets", "../alb-ingress-class", "../storage-class"]
+  paths = ["./secrets", "../alb-ingress-class", "../storage-class"]
 }
 
 # The shared config/dev/aws/terragrunt.hcl is not in this unit's include chain (units only

@@ -65,19 +65,6 @@ projects:
     - "../../../../../aws.hcl"
     - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
-- name: dev/aws/us-east-2/eks/clusters/ops/atlantis/iam
-  dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/iam
-  autoplan:
-    enabled: true
-    when_modified:
-    - "*.hcl"
-    - "*.yaml"
-    - "../../../../../../../../../modules/aws/iam/user/**"
-    - "../../cluster_config.hcl"
-    - "../../../../../region.hcl"
-    - "../../../../../../aws.hcl"
-    - "../../../../../../../env.hcl"
-    - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   autoplan:
