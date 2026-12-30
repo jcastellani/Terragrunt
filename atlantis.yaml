@@ -9,8 +9,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../modules/aws/acm/**"
     - "../region.hcl"
     - "../../aws.hcl"
@@ -21,8 +20,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../modules/aws/ecr/**"
     - "../../region.hcl"
     - "../../../aws.hcl"
@@ -33,8 +31,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../modules/aws/ecr/**"
     - "../../region.hcl"
     - "../../../aws.hcl"
@@ -45,8 +42,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../../modules/aws/eks/**"
     - "../../../region.hcl"
     - "../../../../aws.hcl"
@@ -57,21 +53,43 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../../../modules/aws/eks/alb-ingress-class/**"
     - "../cluster_config.hcl"
     - "../../../../region.hcl"
     - "../../../../../aws.hcl"
     - "../../../../../../env.hcl"
     - "../../../../../../../root.hcl"
+- name: dev/aws/us-east-2/eks/clusters/ops/alloy
+  dir: config/dev/aws/us-east-2/eks/clusters/ops/alloy
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*"
+    - "../../../../../../../../modules/aws/helm/**"
+    - "../cluster_config.hcl"
+    - "../../../../region.hcl"
+    - "../../../../../aws.hcl"
+    - "../../../../../../env.hcl"
+    - "../../../../../../../root.hcl"
+- name: dev/aws/us-east-2/eks/clusters/ops/alloy/secrets
+  dir: config/dev/aws/us-east-2/eks/clusters/ops/alloy/secrets
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*"
+    - "../../../../../../../../../modules/aws/k8s-secrets-from-ssm/**"
+    - "../../cluster_config.hcl"
+    - "../../../../../region.hcl"
+    - "../../../../../../aws.hcl"
+    - "../../../../../../../env.hcl"
+    - "../../../../../../../../root.hcl"
 - name: dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   dir: config/dev/aws/us-east-2/eks/clusters/ops/atlantis/secrets
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../../../../modules/aws/k8s-secrets-from-ssm/**"
     - "../../cluster_config.hcl"
     - "../../../../../region.hcl"
@@ -83,8 +101,19 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
+    - "../../../../../../../../modules/aws/helm/**"
+    - "../cluster_config.hcl"
+    - "../../../../region.hcl"
+    - "../../../../../aws.hcl"
+    - "../../../../../../env.hcl"
+    - "../../../../../../../root.hcl"
+- name: dev/aws/us-east-2/eks/clusters/ops/kube-state-metrics
+  dir: config/dev/aws/us-east-2/eks/clusters/ops/kube-state-metrics
+  autoplan:
+    enabled: true
+    when_modified:
+    - "*"
     - "../../../../../../../../modules/aws/helm/**"
     - "../cluster_config.hcl"
     - "../../../../region.hcl"
@@ -96,8 +125,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../../../modules/aws/eks/node-pools/**"
     - "../cluster_config.hcl"
     - "../../../../region.hcl"
@@ -109,8 +137,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../../../modules/aws/eks/storage-class/**"
     - "../cluster_config.hcl"
     - "../../../../region.hcl"
@@ -122,8 +149,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../modules/aws/tgw/**"
     - "../region.hcl"
     - "../../aws.hcl"
@@ -134,8 +160,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../modules/aws/vpc/**"
     - "../../region.hcl"
     - "../../../aws.hcl"
@@ -146,8 +171,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../../../modules/aws/vpc/**"
     - "../../region.hcl"
     - "../../../aws.hcl"
@@ -158,7 +182,6 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../modules/aws/route53/**"
     - "../../../root.hcl"
