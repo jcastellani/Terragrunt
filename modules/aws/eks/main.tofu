@@ -22,9 +22,12 @@ resource "aws_eks_cluster" "this" {
   }
 
   # API-only auth mode is required to use EKS access entries (below) instead of aws-auth ConfigMap.
+  # No automatic entry for the cluster creator: var.admin_principal_arns is the one list of admins.
+  # With it on, creating the cluster as a principal that's also in that list fails with
+  # ResourceInUseException, since EKS has already made that principal's entry.
   access_config {
     authentication_mode                         = "API"
-    bootstrap_cluster_creator_admin_permissions = true
+    bootstrap_cluster_creator_admin_permissions = false
   }
 
   # Turns Auto Mode on and tells it which built-in node pools to run and which IAM role
@@ -64,6 +67,13 @@ resource "aws_eks_access_entry" "admin" {
   for_each      = toset(var.admin_principal_arns)
   cluster_name  = aws_eks_cluster.this.name
   principal_arn = each.value
+
+  # A replaced cluster takes its access entries with it, but the name (the only input here) stays
+  # the same, so without this the old entry would linger in state and never be recreated.
+  # created_at is unknown during a replacement and fixed otherwise, so tag updates don't trigger it.
+  lifecycle {
+    replace_triggered_by = [aws_eks_cluster.this.created_at]
+  }
 }
 
 resource "aws_eks_access_policy_association" "admin" {
@@ -77,4 +87,9 @@ resource "aws_eks_access_policy_association" "admin" {
   }
 
   depends_on = [aws_eks_access_entry.admin]
+
+  # Recreated with its access entry (see above).
+  lifecycle {
+    replace_triggered_by = [aws_eks_access_entry.admin[each.key]]
+  }
 }
