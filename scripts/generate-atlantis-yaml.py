@@ -26,6 +26,9 @@ EXCLUDED = {
     "config/dev/bootstrap",
     # Atlantis redeploying itself would restart the pod partway through its own run.
     "config/dev/aws/us-east-2/eks/clusters/ops/atlantis",
+    # Setting up and tearing down VPNs takes ~30min each, and generates CA & client certs which need to be
+    # distributed to users, something that should (for now) be handled by a human.
+    "config/dev/aws/us-east-2/client-vpn"
 }
 
 # Shared config that units read or include from parent directories via find_in_parent_folders().
