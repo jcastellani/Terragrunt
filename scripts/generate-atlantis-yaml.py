@@ -83,7 +83,9 @@ def main():
     ]
     for unit_dir, source in find_units():
         rel = lambda path: os.path.relpath(path, unit_dir)  # when_modified is project-relative
-        when_modified = ["*.hcl", "*.yaml"]
+        # Every file in the unit's own folder, not just *.hcl: units also read files there with
+        # file(), e.g. ops/alloy/config.alloy.
+        when_modified = ["*"]
         mod = module_dir(unit_dir, source)
         if mod:
             when_modified.append(f"{rel(mod)}/**")

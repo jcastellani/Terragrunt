@@ -29,7 +29,8 @@
 #   2. Cluster-wide config: node-pools first, so every node from here on lands in a public subnet
 #      (the private ones have no NAT, so pods there can't reach GitHub, SSM, Route53, ...), plus
 #      the gp3 StorageClass and alb IngressClass that workloads' volumes and Ingresses need.
-#   3. Add-ons: external-dns.
+#   3. Add-ons: external-dns, then monitoring: the Grafana Cloud Secret (alloy/secrets, from SSM),
+#      kube-state-metrics and Grafana Alloy.
 #   4. Atlantis (its namespace and Secrets, copied from SSM, then the release). Then wait until it's reachable over HTTPS.
 # All applies are idempotent, so re-running after a failure picks up where it stopped.
 # ------------------------------------------------------------------------------------------------
@@ -187,8 +188,11 @@ if [[ -n $FAILED ]]; then
 fi
 
 # --- phase 3: add-ons ------------------------------------------------------------------------------
-log "Phase 3: external-dns"
+log "Phase 3: external-dns, monitoring (kube-state-metrics, Alloy)"
 apply_unit "$OPS/external-dns"
+apply_unit "$OPS/alloy/secrets"
+apply_unit "$OPS/kube-state-metrics"
+apply_unit "$OPS/alloy"
 
 # --- phase 4: Atlantis -----------------------------------------------------------------------------
 log "Phase 4: Atlantis"

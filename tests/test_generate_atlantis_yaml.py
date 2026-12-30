@@ -191,8 +191,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../env.hcl"
     - "../../../root.hcl"
 - name: dev/aws/vpc
@@ -200,8 +199,7 @@ projects:
   autoplan:
     enabled: true
     when_modified:
-    - "*.hcl"
-    - "*.yaml"
+    - "*"
     - "../../../../modules/aws/vpc/**"
     - "../../env.hcl"
     - "../../../root.hcl"
